@@ -24,6 +24,7 @@ clap = { version = "4.6.10", features = ["derive"] }
 encoding_rs = "0.8"
 flate2 = "1.1.11"
 indoc = "2.0.9"
+sha1 = "0.11"
 sha2 = "0.11.3"
 quick-error = "2.0.1"
 quote = "1.0.47"

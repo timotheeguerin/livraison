@@ -23,7 +23,7 @@ livraison pack --target <target> --name <name> [options]
 
 | Option                    | Description                                                               |
 | ------------------------- | ------------------------------------------------------------------------- |
-| `-t`, `--target <target>` | **Required.** Package format: `deb`, `rpm`, or `msi`.                     |
+| `-t`, `--target <target>` | **Required.** Package format: `deb`, `rpm`, `msi`, or `pkg` (macOS).      |
 | `-n`, `--name <name>`     | **Required.** Package name. Also used as the output file name.            |
 | `--version <version>`     | Product version.                                                          |
 | `--description <text>`    | Product description.                                                      |
@@ -31,6 +31,14 @@ livraison pack --target <target> --name <name> [options]
 | `-o`, `--out <dir>`       | Output directory. Defaults to `./dist`.                                   |
 
 The package is written to `<out>/<name>.<target>`.
+
+For example, build a macOS installer for an existing binary:
+
+```sh
+livraison pack --target pkg --name my-tool --bin-file ./my-tool --out ./dist
+```
+
+Installing `dist/my-tool.pkg` places the binary in `/usr/local/bin`.
 
 ## `script`
 

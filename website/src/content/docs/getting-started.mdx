@@ -1,0 +1,58 @@
+---
+title: Getting started
+description: Install the Livraison CLI and build your first package.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Install the CLI
+
+<Tabs>
+  <TabItem label="npm">
+    The npm package runs Livraison as WebAssembly and works anywhere Node.js 20 or newer is installed.
+
+    ```sh
+    npm install -g livraison
+    ```
+
+  </TabItem>
+  <TabItem label="macOS / Linux">
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/timotheeguerin/livraison/main/js/installers/install.sh | bash
+    ```
+  </TabItem>
+  <TabItem label="Windows">
+    ```powershell
+    irm https://raw.githubusercontent.com/timotheeguerin/livraison/main/js/installers/install.ps1 | iex
+    ```
+  </TabItem>
+</Tabs>
+
+You can also download a native binary directly from
+[GitHub Releases](https://github.com/timotheeguerin/livraison/releases).
+
+Check that the CLI is available:
+
+```sh
+livraison --version
+```
+
+## Build your first package
+
+Package an existing binary as a Debian installer:
+
+```sh
+livraison pack --target deb --name my-tool --version 1.2.0 --bin-file ./my-tool --out ./dist
+```
+
+Livraison writes `dist/my-tool.deb`. Installing it places `my-tool` in `/usr/local/bin`:
+
+```sh
+sudo dpkg -i ./dist/my-tool.deb
+```
+
+## Next steps
+
+- Build [RPM packages](../guides/rpm/) or [MSI installers](../guides/msi/) from the same binary.
+- Generate [install scripts](../guides/install-scripts/) so users can install your tool with a single command.
+- See every option in the [CLI reference](../reference/cli/).

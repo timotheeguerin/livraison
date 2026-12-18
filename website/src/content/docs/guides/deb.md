@@ -1,0 +1,46 @@
+---
+title: Debian packages
+description: Build .deb packages for Debian, Ubuntu, and other Debian-based distributions.
+sidebar:
+  order: 1
+---
+
+Use the `deb` target to build a Debian package:
+
+```sh
+livraison pack --target deb \
+  --name my-tool \
+  --version 1.2.0 \
+  --description "A tool that does useful things." \
+  --bin-file ./target/release/my-tool \
+  --out ./dist
+```
+
+This creates `dist/my-tool.deb`.
+
+## Package contents
+
+Each file passed with `--bin-file` is installed to `/usr/local/bin/<file name>`. Repeat `--bin-file` to include more
+than one binary.
+
+The package metadata comes from the command-line options:
+
+| Control field  | Value                                 |
+| -------------- | ------------------------------------- |
+| `Package`      | `--name`                              |
+| `Version`      | `--version`, or `1.0.0` when omitted  |
+| `Description`  | `--description`, or `No description.` |
+| `Architecture` | `all`                                 |
+
+## Install the package
+
+```sh
+sudo dpkg -i ./dist/my-tool.deb
+```
+
+To check the package without installing it, inspect it with `dpkg-deb`:
+
+```sh
+dpkg-deb --info ./dist/my-tool.deb
+dpkg-deb --contents ./dist/my-tool.deb
+```

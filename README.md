@@ -4,6 +4,8 @@ Livraison builds installers for command-line binaries. It supports Windows MSI,
 Debian DEB, and RPM packages, and can generate standalone shell and PowerShell
 installers.
 
+Read the documentation at https://timotheeguerin.github.io/livraison/.
+
 ## Use the CLI
 
 Download a native binary from [GitHub Releases](https://github.com/timotheeguerin/livraison/releases)

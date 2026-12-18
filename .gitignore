@@ -135,3 +135,6 @@ temp/
 
 .DS_Store
 target/
+
+# Astro
+.astro/

@@ -4,7 +4,7 @@ inputs:
   node-version:
     required: false
     description: Node version for setup-node
-    default: 24.x
+    default: 26.x
 
 runs:
   using: composite

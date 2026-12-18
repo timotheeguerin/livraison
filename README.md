@@ -24,7 +24,7 @@ livraison pack --target deb --name my-tool --bin-file ./my-tool --out ./dist
 
 Install or update [mise](https://mise.jdx.dev/installing-mise.html) and
 [activate it in your shell](https://mise.jdx.dev/shell-setup.html). Mise installs
-Node.js from `mise.toml`, pnpm from `package.json`, and Rust and its targets
+Node.js 26 from `mise.toml`, pnpm from `package.json`, and Rust and its targets
 from `rust-toolchain.toml`. On Linux, install `dpkg`, `lintian`, and `rpm` to run
 the package integration tests.
 

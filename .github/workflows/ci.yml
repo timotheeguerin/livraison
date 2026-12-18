@@ -21,15 +21,15 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
 
       - if: runner.os == 'Linux'
-        run: sudo apt-get install lintian rpm
+        run: sudo apt-get update && sudo apt-get install -y lintian rpm
         name: Install lintian and rpm
 
-      - run: pnpm install
+      - run: pnpm install --frozen-lockfile
         name: Install dependencies
 
       - run: pnpm run build
@@ -57,11 +57,11 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
 
-      - run: pnpm install
+      - run: pnpm install --frozen-lockfile
         name: Install dependencies
 
       - run: pnpm run format:check
@@ -73,11 +73,11 @@ jobs:
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
 
-      - run: pnpm install
+      - run: pnpm install --frozen-lockfile
         name: Install dependencies
 
       - run: pnpm run lint
@@ -89,9 +89,6 @@ jobs:
     needs: [test, format, lint]
     if: always()
     steps:
-      - name: Successful CI
-        if: ${{ !(contains(needs.*.result, 'failure')) }}
-        run: exit 0
       - name: Failing CI
-        if: ${{ contains(needs.*.result, 'failure') }}
+        if: ${{ needs.test.result != 'success' || needs.format.result != 'success' || needs.lint.result != 'success' }}
         run: exit 1

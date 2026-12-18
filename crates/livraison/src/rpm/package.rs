@@ -127,14 +127,26 @@ impl RpmPackage {
         // --- Build the main (immutable) header. ---
         let mut records = vec![
             Entry::new(RPMTAG_NAME, TypedData::Str(self.metadata.name.clone())),
-            Entry::new(RPMTAG_VERSION, TypedData::Str(self.metadata.version.clone())),
-            Entry::new(RPMTAG_RELEASE, TypedData::Str(self.metadata.release.clone())),
-            Entry::new(RPMTAG_SUMMARY, TypedData::Str(self.metadata.summary.clone())),
+            Entry::new(
+                RPMTAG_VERSION,
+                TypedData::Str(self.metadata.version.clone()),
+            ),
+            Entry::new(
+                RPMTAG_RELEASE,
+                TypedData::Str(self.metadata.release.clone()),
+            ),
+            Entry::new(
+                RPMTAG_SUMMARY,
+                TypedData::Str(self.metadata.summary.clone()),
+            ),
             Entry::new(
                 RPMTAG_DESCRIPTION,
                 TypedData::Str(self.metadata.description.clone()),
             ),
-            Entry::new(RPMTAG_LICENSE, TypedData::Str(self.metadata.license.clone())),
+            Entry::new(
+                RPMTAG_LICENSE,
+                TypedData::Str(self.metadata.license.clone()),
+            ),
             Entry::new(RPMTAG_OS, TypedData::Str("linux".to_string())),
             Entry::new(RPMTAG_ARCH, TypedData::Str(self.metadata.arch.clone())),
             Entry::new(RPMTAG_SIZE, TypedData::Int32(vec![total_size])),
@@ -163,8 +175,14 @@ impl RpmPackage {
         }
 
         if !self.files.is_empty() {
-            records.push(Entry::new(RPMTAG_BASENAMES, TypedData::StringArray(basenames)));
-            records.push(Entry::new(RPMTAG_DIRNAMES, TypedData::StringArray(dirnames)));
+            records.push(Entry::new(
+                RPMTAG_BASENAMES,
+                TypedData::StringArray(basenames),
+            ));
+            records.push(Entry::new(
+                RPMTAG_DIRNAMES,
+                TypedData::StringArray(dirnames),
+            ));
             records.push(Entry::new(RPMTAG_DIRINDEXES, TypedData::Int32(dirindexes)));
             records.push(Entry::new(RPMTAG_FILESIZES, TypedData::Int32(filesizes)));
             records.push(Entry::new(RPMTAG_FILEMODES, TypedData::Int16(filemodes)));

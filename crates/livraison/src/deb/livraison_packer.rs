@@ -58,7 +58,7 @@ impl LivraisonPacker for DebLivraisonPacker {
         println!("Included files:");
         if let Some(files) = &pkg.files {
             for file in files {
-                println!(" {:#?}", &file.get_dest());
+                println!(" {:#?}", file.get_dest());
             }
         } else {
             println!(" No files included.");

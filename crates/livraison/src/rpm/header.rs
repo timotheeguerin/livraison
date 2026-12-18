@@ -159,7 +159,13 @@ pub fn write_header<W: Write>(
     let record_count = records.len() as i32;
     let trailer_offset = -((record_count + 1) * INDEX_ENTRY_SIZE);
     let mut trailer: Vec<u8> = Vec::new();
-    write_index_entry(&mut trailer, region_tag, 7, trailer_offset, INDEX_ENTRY_SIZE as u32);
+    write_index_entry(
+        &mut trailer,
+        region_tag,
+        7,
+        trailer_offset,
+        INDEX_ENTRY_SIZE as u32,
+    );
 
     // The region index entry itself points at the trailer we are about to append.
     let region_data_offset = store.len() as i32;

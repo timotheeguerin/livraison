@@ -1,5 +1,4 @@
 import { readFileSync } from "fs";
-import { resolve } from "path";
 import { WASI } from "wasi";
 
 // Suppress the WASI Warning
@@ -10,8 +9,7 @@ process.removeAllListeners("warning").on("warning", (err) => {
   }
 });
 
-const packageRoot = resolve(import.meta.dirname, "..");
-const bytes = readFileSync(resolve(packageRoot, "dist/livraison.wasm"));
+const bytes = readFileSync(new URL("./livraison.wasm", import.meta.url));
 
 const cwd = process.cwd();
 const wasi = new WASI({

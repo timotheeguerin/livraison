@@ -7,7 +7,7 @@
     "build": "pnpm build:shell && pnpm build:pwsh",
     "build:pwsh": "pnpm livraison script --target pwsh --name Livraison --download-url \"https://github.com/timotheeguerin/livraison/releases/download/{version}/{filename}\" --latest-download-url \"https://github.com/timotheeguerin/livraison/releases/latest/download/{filename}\" --out install.ps1 --bin-name livraison",
     "build:shell": "pnpm livraison script --target sh --name Livraison --download-url \"https://github.com/timotheeguerin/livraison/releases/download/{version}/{filename}\" --latest-download-url \"https://github.com/timotheeguerin/livraison/releases/latest/download/{filename}\" --out install.sh --bin-name livraison",
-    "livraison": "cargo run --package livraison",
+    "livraison": "cargo run --locked --package livraison",
     "test:bash": "tsx test/docker-test.ts --shell bash",
     "test:zsh": "tsx test/docker-test.ts --shell zsh"
   },
@@ -16,7 +16,6 @@
     "execa": "catalog:",
     "picocolors": "catalog:",
     "tsx": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }

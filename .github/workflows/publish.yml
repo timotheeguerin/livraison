@@ -17,10 +17,10 @@ jobs:
       version_changed: ${{ steps.version.outputs.changed }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check version changes
-        uses: EndBug/version-check@5785f1c1fedad8eeba81c658397b0bedaa1d8e12 # v2.1.7
+        uses: EndBug/version-check@095362f3cd50f690c8fa0e6afeea81834bd8d320 # v3.0.0
         id: version
         with:
           static-checking: localIsNew
@@ -77,21 +77,18 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: ./.github/actions/setup
-
-      - run: pnpm install
-        name: Install dependencies
-
-      - name: Add Rust Target
-        run: rustup target add ${{ matrix.target }}
+      - name: Install Rust toolchain and target
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
 
       - name: Build
         run: |
-          cargo build --release -p livraison --bin livraison --target=${{ matrix.target }}
-            # The binaries are zipped to fix permission loss https://github.com/actions/upload-artifact#permission-loss
+          cargo build --locked --release -p livraison --bin livraison --target=${{ matrix.target }}
 
+      # The binaries are archived to preserve file permissions.
       - name: Archive Binaries
         if: runner.os == 'Windows'
         run: |
@@ -99,7 +96,6 @@ jobs:
           mv target/${{ matrix.target }}/release/livraison.exe $BIN_NAME.exe
           7z a $BIN_NAME-${{ matrix.code-target }}.zip $BIN_NAME.exe
 
-      # The binaries are zipped to fix permission loss https://github.com/actions/upload-artifact#permission-loss
       - name: Archive Binaries
         if: runner.os != 'Windows'
         run: |
@@ -108,7 +104,7 @@ jobs:
           tar czf $BIN_NAME-${{ matrix.code-target }}.tar.gz $BIN_NAME
 
       - name: Upload Binary
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           if-no-files-found: error
           name: binaries-${{ matrix.code-target }}
@@ -123,13 +119,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
-          body: ${{ steps.run.outputs.CHANGELOG }}
+          generate_release_notes: true
           draft: false
           files: livraison-*
           name: livraison v${{ needs.check.outputs.version }}
@@ -139,18 +135,24 @@ jobs:
 
   build_npm:
     name: Build npm
+    needs: check
+    if: needs.check.outputs.version_changed == 'true'
     runs-on: ubuntu-latest
     environment: npm
     permissions:
+      contents: read
       id-token: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
 
-      - run: pnpm install
+      - run: pnpm install --frozen-lockfile
         name: Install dependencies
+
+      - run: sudo apt-get update && sudo apt-get install -y lintian rpm
+        name: Install lintian and rpm
 
       - run: pnpm build
         name: Build
@@ -169,11 +171,6 @@ jobs:
             echo "✅ No git changes detected"
           fi
         name: Check not out of date generated files
-
-      - uses: actions/upload-artifact@v6
-        with:
-          name: comment
-          path: comment-out/
 
       - run: pnpm -r publish --access public --no-git-checks
         name: Publish

@@ -24,7 +24,7 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "tsc -p ./tsconfig.build.json && cargo build --package livraison --target wasm32-wasip1 --release && cp ../../target/wasm32-wasip1/release/livraison.wasm dist/",
+    "build": "tsc -p ./tsconfig.build.json && cargo build --locked --package livraison --target wasm32-wasip1 --release && cp ../../target/wasm32-wasip1/release/livraison.wasm dist/",
     "verify": "node ./cmd/cli.js --version",
     "watch": "tsc -p ./tsconfig.build.json --watch"
   },
@@ -32,6 +32,5 @@
   "devDependencies": {},
   "engines": {
     "node": ">=20.0.0"
-  },
-  "packageManager": "pnpm@10.29.1"
+  }
 }

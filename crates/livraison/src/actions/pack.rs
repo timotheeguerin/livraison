@@ -1,6 +1,9 @@
 use std::path::PathBuf;
 
-use crate::{LivraisonResult, common::FileRef, deb::DebLivraisonPacker, msi::MsiLivraisonPacker, rpm::RpmLivraisonPacker};
+use crate::{
+    LivraisonResult, common::FileRef, deb::DebLivraisonPacker, msi::MsiLivraisonPacker,
+    rpm::RpmLivraisonPacker,
+};
 
 #[derive(Debug, Default, Clone)]
 pub struct CommonOptions {

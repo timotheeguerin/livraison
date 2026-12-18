@@ -17,7 +17,7 @@
   // "forwardPorts": [],
 
   // Use 'postCreateCommand' to run commands after the container is created.
-  "postCreateCommand": "pnpm install",
+  "postCreateCommand": "rustup toolchain install && pnpm install --frozen-lockfile",
 
   // Configure tool-specific properties.
   "customizations": {

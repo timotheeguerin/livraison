@@ -1,18 +1,17 @@
 packages:
   - js/*
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeStrict: true
 catalog:
-  "@types/cross-spawn": ^6.0.6
-  "@types/node": ^26.1.1
-  "@types/which": ^3.0.4
-  "@types/yargs": ^17.0.35
-  "@vitest/ui": ^4.1.10
-  cspell: ^10.0.1
-  execa: ^9.6.1
-  oxfmt: ^0.58.0
-  oxlint: ^1.73.0
+  "@types/node": ^24.19.5
+  "@vitest/ui": ^5.1.2
+  cspell: ^10.7.0
+  execa: ^10.2.1
+  oxfmt: ^0.83.0
+  oxlint: ^1.98.0
   picocolors: ^1.1.1
-  rimraf: ^6.1.3
-  source-map-support: ^0.5.21
-  tsx: ^4.23.0
-  typescript: ^5.9.3
-  vitest: ^4.1.10
+  rimraf: ^6.1.5
+  tsx: ^4.23.16
+  typescript: ^7.0.2
+  vitest: ^5.1.2

@@ -1,18 +1,20 @@
-FROM mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm
+FROM mcr.microsoft.com/devcontainers/typescript-node:5-24-bookworm
 
 USER root
 
-# Install the xz-utils package
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     lintian \
+    rpm \
     build-essential \
-    curl
+    curl \
+    && rm -rf /var/lib/apt/lists
+
+RUN corepack enable pnpm
 
 USER node
 
-# Get Rust
-RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
+RUN curl --fail --silent --show-error https://sh.rustup.rs --output /tmp/rustup-init.sh \
+    && sh /tmp/rustup-init.sh -y --default-toolchain none \
+    && rm /tmp/rustup-init.sh
 
-ENV PATH="/root/.cargo/bin:${PATH}"
-
-RUN npm install -g pnpm
+ENV PATH="/home/node/.cargo/bin:${PATH}"

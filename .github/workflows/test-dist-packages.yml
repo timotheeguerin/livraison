@@ -5,11 +5,19 @@ on:
     branches:
       - main
     paths:
+      - "Cargo.*"
+      - "crates/**"
+      - "rust-toolchain.toml"
       - "js/distribution/**"
+      - ".github/actions/setup/**"
       - ".github/workflows/test-dist-packages.yml"
   pull_request:
     paths:
+      - "Cargo.*"
+      - "crates/**"
+      - "rust-toolchain.toml"
       - "js/distribution/**"
+      - ".github/actions/setup/**"
       - ".github/workflows/test-dist-packages.yml"
   workflow_dispatch:
 
@@ -23,7 +31,7 @@ jobs:
           - os: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
       - run: pnpm build:exe

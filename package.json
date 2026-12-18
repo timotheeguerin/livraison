@@ -10,23 +10,20 @@
     "type": "git",
     "url": "git+https://github.com/timotheeguerin/livraison.git"
   },
-  "bin": {
-    "livraison": "cmd/cli.js"
-  },
   "type": "module",
   "scripts": {
     "build": "pnpm run build:rust && pnpm run build:ts",
-    "build:rust": "cargo build",
+    "build:rust": "cargo build --locked",
     "build:ts": "pnpm -r build",
     "clean": "rimraf dist/ .temp/",
-    "format": "oxfmt --write . && cargo fmt",
-    "format:check": "oxfmt --check .",
-    "lint": "oxlint . && cargo clippy -- -D warnings",
+    "format": "oxfmt --write . && cargo fmt --all",
+    "format:check": "oxfmt --check . && cargo fmt --all -- --check",
+    "lint": "oxlint . && cargo clippy --locked --workspace --all-targets -- -D warnings",
     "test": "pnpm test:rust && pnpm test:ts",
-    "test:rust": "cargo test",
+    "test:rust": "cargo test --locked --workspace",
     "test:ts": "vitest run",
     "test:watch": "vitest -w",
-    "watch": "tsc -p ./tsconfig.build.json --watch"
+    "watch": "pnpm --filter livraison watch"
   },
   "devDependencies": {
     "@types/node": "catalog:",
@@ -35,18 +32,11 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "rimraf": "catalog:",
-    "source-map-support": "catalog:",
-    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=24.0.0"
   },
-  "packageManager": "pnpm@10.29.1",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  }
+  "packageManager": "pnpm@12.30.1"
 }

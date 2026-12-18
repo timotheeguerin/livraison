@@ -23,6 +23,7 @@ words:
   - libstdc
   - msiinfo
   - nesac
+  - noarch
   - nothrow
   - postject
   - postrm
@@ -31,6 +32,7 @@ words:
   - pwsh
   - Repr
   - RTLRO
+  - seti
   - Tahoma
   - Timothee
   - wasip

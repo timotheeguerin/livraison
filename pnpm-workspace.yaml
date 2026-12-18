@@ -1,11 +1,14 @@
 packages:
   - js/*
+  - website
 allowBuilds:
   esbuild: true
 minimumReleaseAgeStrict: true
 catalog:
+  "@astrojs/starlight": ^0.43.3
   "@types/node": ^26.6.12
   "@vitest/ui": ^5.1.2
+  astro: ^7.5.2
   cspell: ^10.7.0
   execa: ^10.2.1
   oxfmt: ^0.83.0

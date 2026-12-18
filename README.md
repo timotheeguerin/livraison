@@ -22,13 +22,15 @@ livraison pack --target deb --name my-tool --bin-file ./my-tool --out ./dist
 
 ## Build from source
 
-Use Node.js 24 or newer, the pnpm version pinned in `package.json`, and
-[rustup](https://rustup.rs/) to install the Rust version and targets pinned in
-`rust-toolchain.toml`. On Linux, install `dpkg`, `lintian`, and `rpm` to run
+Install or update [mise](https://mise.jdx.dev/installing-mise.html) and
+[activate it in your shell](https://mise.jdx.dev/shell-setup.html). Mise installs
+Node.js from `mise.toml`, pnpm from `package.json`, and Rust and its targets
+from `rust-toolchain.toml`. On Linux, install `dpkg`, `lintian`, and `rpm` to run
 the package integration tests.
 
 ```sh
-rustup toolchain install
+mise trust
+mise install
 pnpm install --frozen-lockfile
 pnpm build
 pnpm test

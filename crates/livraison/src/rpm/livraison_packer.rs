@@ -17,6 +17,7 @@ impl LivraisonPacker for RpmLivraisonPacker {
         let arch = match options.linux_arch()? {
             LinuxArch::X64 => "x86_64",
             LinuxArch::Arm64 => "aarch64",
+            LinuxArch::All => "noarch",
         };
         let release = options.package_revision()?.to_string();
         let description = options

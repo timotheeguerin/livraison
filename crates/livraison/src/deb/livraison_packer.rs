@@ -17,6 +17,7 @@ impl LivraisonPacker for DebLivraisonPacker {
         let architecture = match options.linux_arch()? {
             LinuxArch::X64 => "amd64",
             LinuxArch::Arm64 => "arm64",
+            LinuxArch::All => "all",
         };
         let revision = options.package_revision()?.to_string();
         let control = Control {

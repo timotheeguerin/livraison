@@ -26,12 +26,15 @@ input file's permissions. Repeat `--bin-file` to include more than one binary.
 
 The package metadata comes from the command-line options:
 
-| Control field  | Value                                                                              |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `Package`      | `--name`                                                                           |
-| `Version`      | `<version>-<revision>`, with defaults of `1.0.0` and `1`                           |
-| `Description`  | `--description`, or `No description.`                                              |
-| `Architecture` | `amd64` for `--arch x64`, or `arm64` for `--arch arm64`. Match the input binaries. |
+| Control field  | Value                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `Package`      | `--name`                                                                                              |
+| `Version`      | `<version>-<revision>`, with defaults of `1.0.0` and `1`                                              |
+| `Description`  | `--description`, or `No description.`                                                                 |
+| `Architecture` | `amd64` for `--arch x64`, `arm64` for `--arch arm64`, or `all` for architecture-independent payloads. |
+
+Use `--arch all` to build one package when its contents are architecture-independent. Use `--arch x64` or
+`--arch arm64` for native binaries, and build one package for each architecture you distribute.
 
 If you're repackaging the same upstream version as an older DEB built with Livraison's previous default revision
 of `12`, use `--revision 13` or higher so package managers treat it as an upgrade.

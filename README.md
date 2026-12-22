@@ -22,6 +22,8 @@ For example, package an existing binary as a Debian installer:
 livraison pack --target deb --arch x64 --name my-tool --bin-file ./my-tool --out ./dist
 ```
 
+Use `--arch all` for architecture-independent payloads.
+
 ## Build from source
 
 Install or update [mise](https://mise.jdx.dev/installing-mise.html) and

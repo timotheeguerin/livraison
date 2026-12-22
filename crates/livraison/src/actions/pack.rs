@@ -41,6 +41,7 @@ pub struct CommonOptions {
 pub enum LinuxArch {
     X64,
     Arm64,
+    All,
 }
 
 impl CommonOptions {

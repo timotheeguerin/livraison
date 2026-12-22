@@ -38,6 +38,7 @@ fn pack_deb_installs_executable_for_selected_architecture() {
     for (arch, expected_arch, revision, expected_version) in [
         ("x64", "amd64", vec![], "1.0.0-1"),
         ("arm64", "arm64", vec!["--revision", "3"], "1.0.0-3"),
+        ("all", "all", vec![], "1.0.0-1"),
     ] {
         let out = dir.join(arch);
         let mut args = vec![

@@ -53,7 +53,7 @@ fn pack_rpm_installs_executable_for_selected_architecture() {
     let binary = dir.join("test-tool");
     fs::write(&binary, "#!/bin/sh\necho hello\n").unwrap();
 
-    for (arch, expected_arch) in [("x64", "x86_64"), ("arm64", "aarch64")] {
+    for (arch, expected_arch) in [("x64", "x86_64"), ("arm64", "aarch64"), ("all", "noarch")] {
         let out = dir.join(arch);
         let result = exec(
             env!("CARGO_BIN_EXE_livraison"),

@@ -49,7 +49,7 @@ impl CommonOptions {
         self.arch.ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "--arch is required for DEB and RPM packages (x64 or arm64)",
+                "--arch is required for DEB and RPM packages (x64, arm64, or all)",
             )
             .into()
         })
@@ -94,4 +94,19 @@ fn get_packer(target: String) -> Box<dyn LivraisonPacker> {
 pub fn pack_for_target(target: String, options: CommonOptions) -> LivraisonResult<()> {
     let packer = get_packer(target);
     packer.pack(options)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn missing_linux_arch_error_lists_all_supported_options() {
+        let error = CommonOptions::default().linux_arch().unwrap_err();
+
+        assert!(
+            error.to_string().contains("x64, arm64, or all"),
+            "unexpected error: {error}"
+        );
+    }
 }

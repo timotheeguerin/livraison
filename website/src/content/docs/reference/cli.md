@@ -27,6 +27,7 @@ livraison pack --target <target> --name <name> [options]
 | `-n`, `--name <name>`     | **Required.** Package name. Also used as the output file name.                                              |
 | `--version <version>`     | Product version.                                                                                            |
 | `--description <text>`    | Product description.                                                                                        |
+| `--publisher <name>`      | Product publisher (MSI only).                                                                               |
 | `--arch <arch>`           | **Required for DEB and RPM.** Architecture: `x64`, `arm64`, or `all` for architecture-independent contents. |
 | `--revision <revision>`   | Debian revision or RPM release. Defaults to `1`. Use ASCII letters, digits, `.`, `+`, or `~`.               |
 | `--license <license>`     | RPM package license (for example, `MIT`). Defaults to `Unknown`.                                            |

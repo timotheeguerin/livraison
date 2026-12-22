@@ -2,6 +2,7 @@ use std::{
     env::{self},
     ffi::OsString,
     fmt::Debug,
+    io,
     path::PathBuf,
 };
 
@@ -10,7 +11,7 @@ use clap::{Args, Parser, Subcommand};
 use crate::{
     LivraisonResult,
     actions::{
-        pack::{CommonOptions, LinuxArch, pack_for_target, validate_revision},
+        pack::{CommonOptions, LinuxArch, User, pack_for_target, validate_revision},
         script::{ScriptArgs, create_script},
     },
     common::FileRef,
@@ -60,6 +61,10 @@ struct PackArgs {
     #[arg(long)]
     description: Option<String>,
 
+    /// Product publisher (MSI only)
+    #[arg(long)]
+    publisher: Option<String>,
+
     /// Architecture of the binaries (required for DEB and RPM)
     #[arg(long, value_enum, required_if_eq_any([("target", "deb"), ("target", "rpm")]))]
     arch: Option<LinuxArch>,
@@ -90,27 +95,39 @@ where
     let cwd = env::current_dir()?;
     let args = AppArgs::parse_from(args);
     match args.command {
-        Command::Pack(pack_args) => pack_for_target(
-            pack_args.target,
-            CommonOptions {
-                name: pack_args.name,
-                version: pack_args.version,
-                description: pack_args.description,
-                arch: pack_args.arch,
-                revision: pack_args.revision,
-                license: pack_args.license,
-                bin_files: pack_args
-                    .bin_file
-                    .iter()
-                    .map(FileRef::from_local)
-                    .collect::<Vec<FileRef>>(),
-                out: match pack_args.out {
-                    Some(out) => PathBuf::from(out),
-                    None => cwd.join("dist"),
+        Command::Pack(pack_args) => {
+            if pack_args.publisher.is_some() && pack_args.target != "msi" {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "--publisher is only supported for the msi target",
+                )
+                .into());
+            }
+            pack_for_target(
+                pack_args.target,
+                CommonOptions {
+                    name: pack_args.name,
+                    version: pack_args.version,
+                    description: pack_args.description,
+                    arch: pack_args.arch,
+                    revision: pack_args.revision,
+                    license: pack_args.license,
+                    author: pack_args.publisher.map(|name| User {
+                        name,
+                        ..Default::default()
+                    }),
+                    bin_files: pack_args
+                        .bin_file
+                        .iter()
+                        .map(FileRef::from_local)
+                        .collect::<Vec<FileRef>>(),
+                    out: match pack_args.out {
+                        Some(out) => PathBuf::from(out),
+                        None => cwd.join("dist"),
+                    },
                 },
-                ..Default::default()
-            },
-        )?,
+            )?;
+        }
         Command::Script(args) => create_script(args)?,
     }
 

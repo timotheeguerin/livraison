@@ -1,0 +1,40 @@
+---
+title: Livraison
+description: Build installers for command-line binaries.
+template: splash
+hero:
+  tagline: Package a command-line binary as a Windows MSI, Debian DEB, or RPM installer, or generate standalone shell and PowerShell install scripts.
+  actions:
+    - text: Get started
+      link: getting-started/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/timotheeguerin/livraison
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## What you can build
+
+<CardGrid>
+  <Card title="Debian packages" icon="seti:shell">
+    Create `.deb` packages that install your binary to `/usr/local/bin`. See the [DEB guide](guides/deb/).
+  </Card>
+  <Card title="RPM packages" icon="seti:config">
+    Create `.rpm` packages for Fedora, RHEL, and other RPM-based distributions. See the [RPM guide](guides/rpm/).
+  </Card>
+  <Card title="Windows installers" icon="seti:windows">
+    Create `.msi` installers for Windows. See the [MSI guide](guides/msi/).
+  </Card>
+  <Card title="Install scripts" icon="rocket">
+    Generate `install.sh` and `install.ps1` scripts that download your release for the user's platform. See the [install
+    scripts guide](guides/install-scripts/).
+  </Card>
+</CardGrid>
+
+## No toolchain required
+
+Livraison writes every package format itself. You don't need `dpkg`, `rpmbuild`, or the WiX Toolset, so you can build
+all your installers from a single machine running any operating system.

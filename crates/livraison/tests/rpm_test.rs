@@ -48,6 +48,53 @@ fn write_package(dir_name: &str, pkg: &RpmPackage) -> std::path::PathBuf {
 
 #[require_command("rpm")]
 #[test]
+fn pack_rpm_installs_executable_for_selected_architecture() {
+    let dir = TESTDIR.mkdir("pack").unwrap();
+    let binary = dir.join("test-tool");
+    fs::write(&binary, "#!/bin/sh\necho hello\n").unwrap();
+
+    for (arch, expected_arch) in [("x64", "x86_64"), ("arm64", "aarch64"), ("all", "noarch")] {
+        let out = dir.join(arch);
+        let result = exec(
+            env!("CARGO_BIN_EXE_livraison"),
+            &[
+                "pack",
+                "--target",
+                "rpm",
+                "--name",
+                "test-tool",
+                "--arch",
+                arch,
+                "--revision",
+                "3",
+                "--license",
+                "MIT",
+                "--bin-file",
+                binary.to_str().unwrap(),
+                "--out",
+                out.to_str().unwrap(),
+            ],
+        );
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+
+        let package = out.join("test-tool.rpm");
+        let target = package.to_str().unwrap();
+        assert_eq!(ask_rpm_for_field(target, "%{ARCH}"), expected_arch);
+        assert_eq!(ask_rpm_for_field(target, "%{RELEASE}"), "3");
+        assert_eq!(ask_rpm_for_field(target, "%{LICENSE}"), "MIT");
+        assert_eq!(
+            ask_rpm_for_field(target, "[%{FILENAMES} %{FILEMODES:perms}\\n]"),
+            "/usr/bin/test-tool -rwxr-xr-x"
+        );
+    }
+}
+
+#[require_command("rpm")]
+#[test]
 fn check_rpm_retrieve_information() {
     let metadata = mk_metadata();
     let pkg = RpmPackage {

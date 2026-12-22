@@ -17,7 +17,7 @@ use msi_installer::{
     PropertiesBuilder, RequiredProperties,
     tables::{
         Binary, Component, ComponentAttributes, Directory, Entity, FeatureComponents, File,
-        FileAttributes,
+        FileAttributes, InstallUISequence,
     },
 };
 use uuid::Uuid;
@@ -36,6 +36,10 @@ const CABINET_MAX_SIZE: u64 = 0x1000_0000;
 
 // The name of the installer package's sole Feature:
 const MAIN_FEATURE_NAME: &str = "MainFeature";
+const OLDER_PRODUCTS: &str = "LIVRAISON_OLDER_PRODUCTS";
+const NEWER_PRODUCTS: &str = "LIVRAISON_NEWER_PRODUCTS";
+const FIND_RELATED_PRODUCTS: i32 = 200;
+const LAUNCH_CONDITIONS: i32 = 300;
 
 #[derive(Default, Clone, Debug)]
 pub struct MsiInstallerOptions {
@@ -87,6 +91,20 @@ pub fn pack(options: MsiInstallerOptions, dest: &Path) -> LivraisonResult<()> {
 
 impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
     pub fn new(out: W, options: MsiInstallerOptions) -> LivraisonResult<MsiInstallerPacker<W>> {
+        let mut fields = options.version.split('.');
+        if ![255, 255, 65_535].into_iter().all(|max| {
+            fields.next().is_some_and(|field| {
+                field.bytes().all(|ch| ch.is_ascii_digit())
+                    && field.parse::<u16>().is_ok_and(|value| value <= max)
+            })
+        }) || fields.next().is_some()
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "MSI version must be major.minor.build (maximum 255.255.65535)",
+            )
+            .into());
+        }
         let package = msi::Package::create(msi::PackageType::Installer, out)?;
         let product_code = compute_product_code(&options.bundle_name, &options.version);
         let upgrade_code = compute_upgrade_code(&options.bundle_name);
@@ -105,6 +123,7 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         self.set_summary_info();
         self.package.flush()?;
         self.create_property_table()?;
+        self.create_upgrade_tables()?;
 
         // Copy resource files into package:
         let mut resources = self.collect_resource_info()?;
@@ -123,8 +142,15 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         self.create_feature_components_table(&directories)?;
         self.create_media_table(&cabinets)?;
         self.create_file_table(&cabinets)?;
-        self.create_install_execute_sequence_table(&cabinets)?;
+        self.create_install_execute_sequence_table()?;
         minimalist::create().insert(&mut self.package)?;
+        InstallUISequence::insert(
+            &mut self.package,
+            &[
+                InstallUISequence::new("FindRelatedProducts", None, FIND_RELATED_PRODUCTS),
+                InstallUISequence::new("LaunchConditions", None, LAUNCH_CONDITIONS),
+            ],
+        )?;
 
         register_environment_vars(
             &mut self.package,
@@ -157,7 +183,7 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         summary_info.set_arch("x64");
         summary_info.set_languages(&[msi::Language::from_tag("en-US")]);
         summary_info.set_subject(&self.options.name);
-        summary_info.set_uuid(self.context.product_code);
+        summary_info.set_uuid(Uuid::new_v4());
         summary_info.set_comments(&self.options.description);
         summary_info.set_author(&self.options.author);
         summary_info.set_creating_application("livraison".to_string());
@@ -181,8 +207,89 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         .insert("Text_agent", "installer")
         .insert("Text_Doing", "installing")
         .insert("Text_done", "installed")
+        .insert(
+            "SecureCustomProperties",
+            &format!("{OLDER_PRODUCTS};{NEWER_PRODUCTS}"),
+        )
         .create_table(&mut self.package)?;
 
+        Ok(())
+    }
+
+    fn create_upgrade_tables(&mut self) -> LivraisonResult<()> {
+        use msi::{Category, Column, Insert, Value};
+
+        const ONLY_DETECT: i32 = 0x002;
+        const VERSION_MIN_INCLUSIVE: i32 = 0x100;
+
+        self.package.create_table(
+            "Upgrade",
+            vec![
+                Column::build("UpgradeCode")
+                    .primary_key()
+                    .category(Category::Guid)
+                    .string(38),
+                Column::build("VersionMin")
+                    .primary_key()
+                    .nullable()
+                    .category(Category::Version)
+                    .string(20),
+                Column::build("VersionMax")
+                    .primary_key()
+                    .nullable()
+                    .category(Category::Version)
+                    .string(20),
+                Column::build("Language")
+                    .primary_key()
+                    .nullable()
+                    .category(Category::Language)
+                    .string(255),
+                Column::build("Attributes").primary_key().int32(),
+                Column::build("Remove")
+                    .nullable()
+                    .category(Category::Formatted)
+                    .string(255),
+                Column::build("ActionProperty").id_string(72),
+            ],
+        )?;
+        let code = Value::from(self.context.upgrade_code);
+        let version = Value::from(self.options.version.clone());
+        self.package.insert_rows(
+            Insert::into("Upgrade")
+                .row(vec![
+                    code.clone(),
+                    Value::Null,
+                    version.clone(),
+                    Value::Null,
+                    Value::Int(0),
+                    Value::Null,
+                    Value::from(OLDER_PRODUCTS),
+                ])
+                .row(vec![
+                    code,
+                    version,
+                    Value::Null,
+                    Value::Null,
+                    Value::Int(ONLY_DETECT | VERSION_MIN_INCLUSIVE),
+                    Value::Null,
+                    Value::from(NEWER_PRODUCTS),
+                ]),
+        )?;
+        self.package.create_table(
+            "LaunchCondition",
+            vec![
+                Column::build("Condition")
+                    .primary_key()
+                    .category(Category::Condition)
+                    .string(255),
+                Column::build("Description").localizable().text_string(255),
+            ],
+        )?;
+        self.package
+            .insert_rows(Insert::into("LaunchCondition").row(vec![
+                Value::from(format!("Installed OR NOT {NEWER_PRODUCTS}")),
+                Value::from("The same or a newer version of [ProductName] is already installed."),
+            ]))?;
         Ok(())
     }
 
@@ -202,15 +309,26 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
     // the resource files that should be included in the package.
     fn collect_resource_info(&self) -> LivraisonResult<Vec<ResourceInfo>> {
         let mut resources = Vec::<ResourceInfo>::new();
+        let mut filenames = HashSet::new();
         if let Some(binaries) = &self.options.binaries {
             for binary in binaries {
                 let metadata = fs::metadata(&binary.path)?;
+                if !metadata.is_file() || !filenames.insert(binary.name.to_lowercase()) {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidInput,
+                        format!(
+                            "MSI binaries must be files with unique names: {}",
+                            binary.path.display()
+                        ),
+                    )
+                    .into());
+                }
                 resources.push(ResourceInfo {
                     source_path: PathBuf::from(&binary.path),
                     dest_path: PathBuf::from(&binary.name),
                     filename: binary.name.clone(),
                     size: metadata.len(),
-                    component_key: String::new(),
+                    component_key: file_key(&binary.name),
                 });
             }
         }
@@ -281,7 +399,6 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             let directory = dir_map.get_mut(&dir_path).unwrap();
             debug_assert_eq!(directory.key, dir_key);
             directory.files.push(resource.filename.clone());
-            resource.component_key = resource.filename.to_string();
         }
         Ok(dir_map.into_values().collect())
     }
@@ -336,9 +453,8 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
                 {
                     let resource = &cabinet_info.resources[resource_index];
                     folder_size += resource.size;
-                    folder.add_file(resource.filename.as_str());
-                    debug_assert!(!file_map.contains_key(&resource.filename));
-                    file_map.insert(resource.filename.clone(), &resource.source_path);
+                    folder.add_file(resource.component_key.as_str());
+                    file_map.insert(resource.component_key.clone(), &resource.source_path);
                     resource_index += 1;
                 }
             }
@@ -435,12 +551,12 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             for file in directory.files.iter() {
                 let uuid = Uuid::new_v5(&self.context.product_code, file.as_bytes());
                 rows.push(Component {
-                    component: file.clone(),
+                    component: file_key(file),
                     id: Some(uuid),
                     directory: directory.key.clone(),
                     attributes: ComponentAttributes::empty(),
                     condition: None,
-                    key_path: Some(file.clone()),
+                    key_path: Some(file_key(file)),
                 });
             }
         }
@@ -459,7 +575,7 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             for file in directory.files.iter() {
                 rows.push(vec![
                     msi::Value::from(MAIN_FEATURE_NAME),
-                    msi::Value::Str(file.clone()),
+                    msi::Value::Str(file_key(file)),
                 ]);
             }
         }
@@ -521,7 +637,7 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         for cabinet in cabinets.iter() {
             for resource in cabinet.resources.iter() {
                 rows.push(File {
-                    file: resource.filename.clone(),
+                    file: resource.component_key.clone(),
                     component: resource.component_key.clone(),
                     filename: resource.filename.clone(),
                     size: resource.size as i32,
@@ -538,10 +654,7 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         Ok(())
     }
 
-    fn create_install_execute_sequence_table(
-        &mut self,
-        _cabinets: &[CabinetInfo],
-    ) -> LivraisonResult<()> {
+    fn create_install_execute_sequence_table(&mut self) -> LivraisonResult<()> {
         self.package.create_table(
             "InstallExecuteSequence",
             vec![
@@ -557,9 +670,9 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             ],
         )?;
         let mut rows = Vec::new();
-        let actions: [(&str, &str, i32); 28] = [
-            //("LaunchConditions", "", 100), // Requires a LaunchCondition table
-            //("FindRelatedProducts", "", 200), // Requires an Upgrade table
+        let actions = [
+            ("FindRelatedProducts", "", FIND_RELATED_PRODUCTS),
+            ("LaunchConditions", "", LAUNCH_CONDITIONS),
             //("AppSearch", "", 400), // Requires a Signature table
             //("CCPSearch", "NOT Installed", 500), // Requires a Signature or *Locator table
             //("RMCCPSearch", "NOT Installed", 600), // Requires the CCP_DRIVE property and a DrLocator table
@@ -571,6 +684,8 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             //("MigrateFeatureStates", "", 1200),
             ("InstallValidate", "", 1400),
             ("InstallInitialize", "", 1500),
+            // Remove old files and PATH entries before copying the new ones, with rollback.
+            ("RemoveExistingProducts", OLDER_PRODUCTS, 1510),
             ("AllocateRegistrySpace", "NOT Installed", 1550),
             ("ProcessComponents", "", 1600),
             ("UnpublishComponents", "", 1700),
@@ -620,7 +735,6 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             ("PublishFeatures", "", 6300),
             ("PublishProduct", "", 6400),
             ("InstallFinalize", "", 6600),
-            //("RemoveExistingProducts", "", 6700), // Requires an Upgrade table
         ];
         for action in actions {
             rows.push(vec![
@@ -637,6 +751,13 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             .insert_rows(msi::Insert::into("InstallExecuteSequence").rows(rows))?;
         Ok(())
     }
+}
+
+fn file_key(filename: &str) -> String {
+    format!(
+        "F{}",
+        Uuid::new_v5(&UUID_NAMESPACE, filename.as_bytes()).simple()
+    )
 }
 
 fn compute_upgrade_code(bundle_name: &str) -> uuid::Uuid {

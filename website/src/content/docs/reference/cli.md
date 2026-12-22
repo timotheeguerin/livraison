@@ -27,6 +27,7 @@ livraison pack --target <target> --name <name> [options]
 | `-n`, `--name <name>`     | **Required.** Package name. Also used as the output file name.            |
 | `--version <version>`     | Product version.                                                          |
 | `--description <text>`    | Product description.                                                      |
+| `--publisher <name>`      | Product publisher (MSI only).                                             |
 | `--bin-file <path>`       | Binary to include in the package. Repeat to include more than one binary. |
 | `-o`, `--out <dir>`       | Output directory. Defaults to `./dist`.                                   |
 

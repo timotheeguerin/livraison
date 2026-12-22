@@ -76,6 +76,7 @@ pub struct MsiInstallerPacker<W: Read + Write + Seek> {
 }
 
 pub fn pack(options: MsiInstallerOptions, dest: &Path) -> LivraisonResult<()> {
+    validate_version(&options.version)?;
     let file = fs::OpenOptions::new()
         .read(true)
         .write(true)
@@ -91,20 +92,7 @@ pub fn pack(options: MsiInstallerOptions, dest: &Path) -> LivraisonResult<()> {
 
 impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
     pub fn new(out: W, options: MsiInstallerOptions) -> LivraisonResult<MsiInstallerPacker<W>> {
-        let mut fields = options.version.split('.');
-        if ![255, 255, 65_535].into_iter().all(|max| {
-            fields.next().is_some_and(|field| {
-                field.bytes().all(|ch| ch.is_ascii_digit())
-                    && field.parse::<u16>().is_ok_and(|value| value <= max)
-            })
-        }) || fields.next().is_some()
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "MSI version must be major.minor.build (maximum 255.255.65535)",
-            )
-            .into());
-        }
+        validate_version(&options.version)?;
         let package = msi::Package::create(msi::PackageType::Installer, out)?;
         let product_code = compute_product_code(&options.bundle_name, &options.version);
         let upgrade_code = compute_upgrade_code(&options.bundle_name);
@@ -750,6 +738,24 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
         self.package
             .insert_rows(msi::Insert::into("InstallExecuteSequence").rows(rows))?;
         Ok(())
+    }
+}
+
+fn validate_version(version: &str) -> io::Result<()> {
+    let mut fields = version.split('.');
+    if [255, 255, 65_535].into_iter().all(|max| {
+        fields.next().is_some_and(|field| {
+            field.bytes().all(|ch| ch.is_ascii_digit())
+                && field.parse::<u16>().is_ok_and(|value| value <= max)
+        })
+    }) && fields.next().is_none()
+    {
+        Ok(())
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "MSI version must be major.minor.build (maximum 255.255.65535)",
+        ))
     }
 }
 

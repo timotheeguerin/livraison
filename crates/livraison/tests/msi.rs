@@ -79,6 +79,10 @@ fn basic_msi() {
 #[test]
 fn rejects_msi_version_outside_windows_range() {
     let dir = TESTDIR.mkdir("invalid-version").unwrap();
+    fs::create_dir_all(&dir).unwrap();
+    let existing_msi = dir.join("invalid.msi");
+    let existing_contents = b"preserve existing installer";
+    fs::write(&existing_msi, existing_contents).unwrap();
     let result = run_cli([
         "livraison",
         "pack",
@@ -95,4 +99,5 @@ fn rejects_msi_version_outside_windows_range() {
         result,
         Err(LivraisonError::Io(error)) if error.kind() == std::io::ErrorKind::InvalidInput
     ));
+    assert_eq!(fs::read(existing_msi).unwrap(), existing_contents);
 }

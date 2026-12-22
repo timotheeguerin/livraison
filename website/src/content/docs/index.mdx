@@ -1,9 +1,22 @@
 ---
-title: Livraison
-description: Build installers for command-line binaries.
+title: Ship your CLI everywhere
+description: Turn a command-line binary into Debian, RPM, and Windows installers plus one-line install scripts, from any operating system.
 template: splash
 hero:
-  tagline: Package a command-line binary as a Windows MSI, Debian DEB, or RPM installer, or generate standalone shell and PowerShell install scripts.
+  tagline: Livraison turns your command-line binary into <strong>.deb</strong>, <strong>.rpm</strong>, and <strong>.msi</strong> installers plus one-line install scripts. No platform toolchains, no build matrix, from any operating system.
+  image:
+    html: |
+      <div class="lv-terminal" role="img" aria-label="Building a Debian package, an RPM package, and an install script with Livraison">
+        <div class="lv-terminal-bar"><span></span><span></span><span></span></div>
+        <pre><span class="p">$</span> npm install -g livraison
+      <span class="p">$</span> livraison pack <span class="f">-t deb</span> -n my-tool --bin-file ./my-tool
+      <span class="p">$</span> livraison pack <span class="f">-t rpm</span> -n my-tool --bin-file ./my-tool
+      <span class="p">$</span> livraison script <span class="f">-t sh</span> -n my-tool \
+          --download-url <span class="c">"…/{version}/{filename}"</span> \
+          -o dist/install.sh
+      <span class="p">$</span> ls dist
+      <span class="o">install.sh  my-tool.deb  my-tool.rpm</span></pre>
+      </div>
   actions:
     - text: Get started
       link: getting-started/
@@ -14,27 +27,109 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import { LinkButton, Tabs, TabItem } from "@astrojs/starlight/components";
+import Comparison from "../../components/landing/Comparison.astro";
+import FormatFlow from "../../components/landing/FormatFlow.astro";
+import Strengths from "../../components/landing/Strengths.astro";
 
-## What you can build
+## One binary in, every platform covered
 
-<CardGrid>
-  <Card title="Debian packages" icon="seti:shell">
-    Create `.deb` packages that install your binary to `/usr/local/bin`. See the [DEB guide](guides/deb/).
-  </Card>
-  <Card title="RPM packages" icon="seti:config">
-    Create `.rpm` packages for Fedora, RHEL, and other RPM-based distributions. See the [RPM guide](guides/rpm/).
-  </Card>
-  <Card title="Windows installers" icon="seti:windows">
-    Create `.msi` installers for Windows. See the [MSI guide](guides/msi/).
-  </Card>
-  <Card title="Install scripts" icon="rocket">
-    Generate `install.sh` and `install.ps1` scripts that download your release for the user's platform. See the [install
-    scripts guide](guides/install-scripts/).
-  </Card>
-</CardGrid>
+<p class="lv-section-intro">
+  Point Livraison at the binary you already build and get Debian and RPM packages plus install scripts your users can
+  pipe straight into their shell on macOS, Linux, and Windows. MSI installers don't bundle your binary yet, so use the
+  PowerShell script to ship it on Windows for now.
+</p>
 
-## No toolchain required
+<FormatFlow />
 
-Livraison writes every package format itself. You don't need `dpkg`, `rpmbuild`, or the WiX Toolset, so you can build
-all your installers from a single machine running any operating system.
+## Why Livraison
+
+<Strengths />
+
+## Stop maintaining a packaging toolchain
+
+<p class="lv-section-intro">
+  Each package format usually comes with its own tools, configuration files, and operating system. Livraison replaces
+  all of them with a single command.
+</p>
+
+<Comparison />
+
+## The same command for every format
+
+<Tabs syncKey="format">
+  <TabItem label="Debian" icon="linux">
+    ```sh
+    livraison pack --target deb --name my-tool --version 1.2.0 --bin-file ./my-tool
+    ```
+
+    Installs `my-tool` to `/usr/local/bin`. Read the [DEB guide](guides/deb/).
+
+  </TabItem>
+  <TabItem label="RPM" icon="linux">
+    ```sh
+    livraison pack --target rpm --name my-tool --version 1.2.0 --bin-file ./my-tool
+    ```
+
+    Works on Fedora, RHEL, openSUSE, and other RPM-based distributions. Read the [RPM guide](guides/rpm/).
+
+  </TabItem>
+  <TabItem label="Windows" icon="seti:windows">
+    ```sh
+    livraison pack --target msi --name my-tool --version 1.2.0
+    ```
+
+    Creates a Windows Installer package with a setup wizard and `PATH` integration. It doesn't bundle `--bin-file`
+    binaries yet, so ship your binary with the PowerShell install script for now. Read the [MSI guide](guides/msi/).
+
+  </TabItem>
+  <TabItem label="Install scripts" icon="rocket">
+    ```sh
+    livraison script --target sh --name my-tool \
+      --download-url "https://github.com/me/my-tool/releases/download/{version}/{filename}" \
+      --out install.sh
+    ```
+
+    Your users then install with one line:
+
+    ```sh
+    curl -fsSL https://github.com/me/my-tool/releases/latest/download/install.sh | bash
+    ```
+
+    Read the [install scripts guide](guides/install-scripts/).
+
+  </TabItem>
+</Tabs>
+
+## Drop it into your release pipeline
+
+Because Livraison needs nothing but itself, a single Linux job can package every release. No Windows runner, no
+distribution containers.
+
+```yaml title=".github/workflows/release.yml"
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      URL: https://github.com/me/my-tool/releases/download/{version}/{filename}
+    steps:
+      - uses: actions/checkout@v7
+      # ... build ./my-tool ...
+      - run: npx livraison pack --target deb --name my-tool --bin-file ./my-tool
+      - run: npx livraison pack --target rpm --name my-tool --bin-file ./my-tool
+      - run: npx livraison script --target sh --name my-tool --download-url "$URL" --out dist/install.sh
+      - run: npx livraison script --target pwsh --name my-tool --download-url "$URL" --out dist/install.ps1
+```
+
+<div class="not-content lv-cta">
+  <h2>Ship your first installer in a minute</h2>
+  <p>Install the CLI, point it at your binary, and publish packages for every platform your users run.</p>
+  <div class="lv-cta-actions">
+    <LinkButton href="getting-started/" icon="right-arrow">
+      Get started
+    </LinkButton>
+    <LinkButton href="reference/cli/" variant="secondary">
+      CLI reference
+    </LinkButton>
+  </div>
+</div>

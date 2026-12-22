@@ -7,7 +7,10 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Livraison",
-      description: "Build installers for command-line binaries.",
+      description:
+        "Turn a command-line binary into Debian, RPM, and Windows installers plus one-line install scripts, from any operating system.",
+      logo: { src: "./src/assets/logo.svg" },
+      customCss: ["./src/styles/custom.css"],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/timotheeguerin/livraison" }],
       editLink: {
         baseUrl: "https://github.com/timotheeguerin/livraison/edit/main/website/",

@@ -1,0 +1,93 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+const strengths = [
+  {
+    icon: "puzzle",
+    title: "Zero platform tooling",
+    body: "Livraison writes every package format itself. No dpkg-deb, rpmbuild, spec files, or WiX Toolset to install and keep in sync.",
+  },
+  {
+    icon: "laptop",
+    title: "Build every target from one machine",
+    body: "Produce Debian, RPM, and Windows installers from Linux, macOS, or Windows. One CI job replaces a matrix of runners.",
+  },
+  {
+    icon: "rocket",
+    title: "One-line installs for your users",
+    body: "Generate install.sh and install.ps1 scripts that detect the platform, download the right archive, and update the PATH.",
+  },
+  {
+    icon: "setting",
+    title: "One CLI, one set of flags",
+    body: "Name, version, description, and binaries are the same options for every format. Learn it once, ship everywhere.",
+  },
+  {
+    icon: "npm",
+    title: "Runs anywhere Node.js runs",
+    body: "Install with npm and run as WebAssembly, or download a native binary. Nothing else to set up.",
+  },
+  {
+    icon: "github",
+    title: "Open source, written in Rust",
+    body: "MIT licensed and built as a self-contained Rust binary that is easy to script.",
+  },
+] as const;
+---
+
+<div class="not-content lv-strengths">
+  {strengths.map(({ icon, title, body }) => (
+    <article class="lv-strength">
+      <span class="lv-strength-icon">
+        <Icon name={icon} size="1.4rem" />
+      </span>
+      <h3>{title}</h3>
+      <p>{body}</p>
+    </article>
+  ))}
+</div>
+
+<style>
+  .lv-strengths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .lv-strength {
+    padding: 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    background: var(--lv-surface);
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
+  }
+
+  .lv-strength:hover {
+    border-color: var(--lv-border);
+    transform: translateY(-2px);
+  }
+
+  .lv-strength-icon {
+    display: inline-flex;
+    padding: 0.6rem;
+    border-radius: 0.6rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+
+  h3 {
+    margin: 1rem 0 0.4rem;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+  }
+
+  p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    line-height: 1.6;
+  }
+</style>

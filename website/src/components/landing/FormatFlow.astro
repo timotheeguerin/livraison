@@ -1,0 +1,183 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const outputs = [
+  { file: "my-tool.deb", label: "Debian & Ubuntu", icon: "linux", href: "guides/deb/" },
+  { file: "my-tool.rpm", label: "Fedora, RHEL & openSUSE", icon: "linux", href: "guides/rpm/" },
+  {
+    file: "my-tool.msi",
+    label: "Windows Installer",
+    icon: "seti:windows",
+    href: "guides/msi/",
+    note: "Binaries not bundled yet",
+  },
+  { file: "install.sh", label: "macOS & Linux one-liner", icon: "apple", href: "guides/install-scripts/" },
+  { file: "install.ps1", label: "Windows one-liner", icon: "seti:powershell", href: "guides/install-scripts/" },
+] as const;
+---
+
+<div class="not-content lv-flow">
+  <div class="lv-flow-input">
+    <span class="lv-flow-kicker">Your binary</span>
+    <code>./my-tool</code>
+  </div>
+  <div class="lv-flow-arrow" aria-hidden="true">
+    <span>livraison</span>
+  </div>
+  <ul class="lv-flow-outputs">
+    {outputs.map(({ file, label, icon, href, ...rest }) => (
+      <li>
+        <a href={`${base}/${href}`}>
+          <Icon name={icon} size="1.25rem" />
+          <code>{file}</code>
+          <span>
+            {label}
+            {"note" in rest && <span class="lv-flow-note">{rest.note}</span>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .lv-flow {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 1rem;
+    background: var(--lv-surface);
+  }
+
+  @media (min-width: 50rem) {
+    .lv-flow {
+      grid-template-columns: auto auto 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .lv-flow-input {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px dashed var(--lv-border);
+    border-radius: 0.75rem;
+  }
+
+  .lv-flow-kicker {
+    font-size: var(--sl-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sl-color-gray-3);
+  }
+
+  .lv-flow-input code {
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+  }
+
+  .lv-flow-arrow {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 3rem;
+    min-width: 7rem;
+  }
+
+  .lv-flow-arrow::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    background: var(--lv-gradient);
+  }
+
+  .lv-flow-arrow::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    top: calc(50% - 5px);
+    border: 6px solid transparent;
+    border-left-color: #ff7ab6;
+    border-right: 0;
+  }
+
+  @media (max-width: 49.99rem) {
+    .lv-flow-arrow::before {
+      inset: 0 auto 0 50%;
+      width: 2px;
+      height: auto;
+    }
+
+    .lv-flow-arrow::after {
+      right: auto;
+      left: calc(50% - 5px);
+      top: auto;
+      bottom: -2px;
+      border: 6px solid transparent;
+      border-top-color: #ff7ab6;
+      border-bottom: 0;
+    }
+  }
+
+  .lv-flow-arrow span {
+    position: relative;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    background: var(--lv-gradient);
+    color: #fff;
+    font-weight: 600;
+    font-size: var(--sl-text-sm);
+  }
+
+  .lv-flow-outputs {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lv-flow-outputs a {
+    display: grid;
+    grid-template-columns: 1.25rem 7rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    font-size: var(--sl-text-sm);
+    transition: border-color 0.2s;
+  }
+
+  .lv-flow-outputs a:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  .lv-flow-note {
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--lv-border);
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    white-space: nowrap;
+  }
+
+  .lv-flow-outputs code {
+    color: var(--sl-color-accent-high);
+  }
+</style>

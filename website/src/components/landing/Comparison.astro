@@ -1,0 +1,94 @@
+---
+const rows = [
+  { format: "Debian package", before: "dpkg-deb on a Debian-based host", after: "livraison pack --target deb" },
+  {
+    format: "RPM package",
+    before: "rpmbuild, a spec file, and an RPM-based host",
+    after: "livraison pack --target rpm",
+  },
+  { format: "Windows installer", before: "WiX Toolset and a Windows machine", after: "livraison pack --target msi" },
+  { format: "Install scripts", before: "Hand-written and maintained per platform", after: "livraison script" },
+] as const;
+---
+
+<div class="not-content lv-compare">
+  <div class="lv-compare-head">
+    <span></span>
+    <span>The usual way</span>
+    <span class="lv-compare-us">With Livraison</span>
+  </div>
+  {rows.map(({ format, before, after }) => (
+    <div class="lv-compare-row">
+      <span class="lv-compare-format">{format}</span>
+      <span class="lv-compare-before">{before}</span>
+      <code class="lv-compare-after">{after}</code>
+    </div>
+  ))}
+</div>
+
+<style>
+  .lv-compare {
+    margin-top: 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 1rem;
+    overflow: hidden;
+    font-size: var(--sl-text-sm);
+  }
+
+  .lv-compare-head,
+  .lv-compare-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem 1rem;
+    padding: 0.9rem 1.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 50rem) {
+    .lv-compare-head,
+    .lv-compare-row {
+      grid-template-columns: 10rem 1fr 1fr;
+    }
+  }
+
+  .lv-compare-head {
+    background: var(--lv-surface);
+    font-size: var(--sl-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (max-width: 49.99rem) {
+    .lv-compare-head {
+      display: none;
+    }
+  }
+
+  .lv-compare-us {
+    color: var(--sl-color-accent-high);
+  }
+
+  .lv-compare-row {
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .lv-compare-format {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .lv-compare-before {
+    color: var(--sl-color-gray-3);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 95, 87, 0.6);
+  }
+
+  .lv-compare-after {
+    justify-self: start;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.35rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+</style>

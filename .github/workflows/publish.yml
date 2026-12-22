@@ -114,7 +114,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: [check, build]
+    needs: [check, build, build_npm]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -135,7 +135,7 @@ jobs:
 
   build_npm:
     name: Build npm
-    needs: check
+    needs: [check, build]
     if: needs.check.outputs.version_changed == 'true'
     runs-on: ubuntu-latest
     environment: npm

@@ -15,6 +15,7 @@
     "build": "pnpm run build:rust && pnpm run build:ts",
     "build:rust": "cargo build --locked",
     "build:ts": "pnpm -r build",
+    "check:versions": "node ./eng/check-versions.ts",
     "clean": "rimraf dist/ .temp/",
     "format": "oxfmt --write . && cargo fmt --all",
     "format:check": "oxfmt --check . && cargo fmt --all -- --check",

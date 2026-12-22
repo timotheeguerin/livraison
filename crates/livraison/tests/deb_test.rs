@@ -20,7 +20,73 @@ pub static TESTDIR: LazyLock<TestTempDir> = LazyLock::new(|| {
 
 fn ask_dpkg_deb_for_field(target: &str, field: &str) -> String {
     let output = exec("dpkg-deb", &["-f", target, field]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     String::from_utf8(output.stdout).unwrap().trim().to_string()
+}
+
+#[require_command("dpkg-deb")]
+#[test]
+fn pack_deb_installs_executable_for_selected_architecture() {
+    let dir = TESTDIR.mkdir("pack").unwrap();
+    let binary = dir.join("test-tool");
+    fs::write(&binary, "#!/bin/sh\necho hello\n").unwrap();
+
+    for (arch, expected_arch, revision, expected_version) in [
+        ("x64", "amd64", vec![], "1.0.0-1"),
+        ("arm64", "arm64", vec!["--revision", "3"], "1.0.0-3"),
+    ] {
+        let out = dir.join(arch);
+        let mut args = vec![
+            "pack",
+            "--target",
+            "deb",
+            "--name",
+            "test-tool",
+            "--arch",
+            arch,
+            "--bin-file",
+            binary.to_str().unwrap(),
+            "--out",
+            out.to_str().unwrap(),
+        ];
+        args.extend(revision);
+        let result = exec(env!("CARGO_BIN_EXE_livraison"), &args);
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+
+        let package = out.join("test-tool.deb");
+        let target = package.to_str().unwrap();
+        assert_eq!(
+            ask_dpkg_deb_for_field(target, "Architecture"),
+            expected_arch
+        );
+        assert_eq!(ask_dpkg_deb_for_field(target, "Version"), expected_version);
+
+        let output = exec("dpkg-deb", &["--contents", target]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let listing = String::from_utf8(output.stdout).unwrap();
+        assert!(
+            listing.lines().any(|line| {
+                line.starts_with("-rwxr-xr-x ")
+                    && matches!(
+                        line.split_whitespace().last(),
+                        Some("usr/bin/test-tool" | "./usr/bin/test-tool")
+                    )
+            }),
+            "listing was: {listing}"
+        );
+    }
 }
 
 #[require_command("dpkg-deb")]

@@ -2,7 +2,7 @@ use std::fs;
 
 use crate::{
     LivraisonResult,
-    actions::pack::{CommonOptions, LivraisonPacker},
+    actions::pack::{CommonOptions, LinuxArch, LivraisonPacker},
     rpm::{
         metadata::{RpmMetadata, User},
         package::{DataFile, RpmPackage},
@@ -14,6 +14,11 @@ pub struct RpmLivraisonPacker {}
 
 impl LivraisonPacker for RpmLivraisonPacker {
     fn pack(&self, options: CommonOptions) -> LivraisonResult<()> {
+        let arch = match options.linux_arch()? {
+            LinuxArch::X64 => "x86_64",
+            LinuxArch::Arm64 => "aarch64",
+        };
+        let release = options.package_revision()?.to_string();
         let description = options
             .description
             .clone()
@@ -22,13 +27,13 @@ impl LivraisonPacker for RpmLivraisonPacker {
         let metadata = RpmMetadata {
             name: options.name.clone(),
             version: options.version.unwrap_or_else(|| "1.0.0".to_string()),
-            release: "1".to_string(),
+            release,
             // RPM requires a non-empty summary; fall back to the first line of
             // the description.
             summary: description.lines().next().unwrap_or("").to_string(),
             description,
-            license: "Unknown".to_string(),
-            arch: "noarch".to_string(),
+            license: options.license.unwrap_or_else(|| "Unknown".to_string()),
+            arch: arch.to_string(),
             packager: match options.author {
                 Some(author) => User {
                     name: author.name,
@@ -42,7 +47,7 @@ impl LivraisonPacker for RpmLivraisonPacker {
             .bin_files
             .iter()
             .map(|file| {
-                let dest = format!("/usr/local/bin/{}", file.file_name());
+                let dest = format!("/usr/bin/{}", file.file_name());
                 DataFile::new(dest, file.clone().with_mode(0o100755))
             })
             .collect::<Vec<DataFile>>();

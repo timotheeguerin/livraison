@@ -21,15 +21,18 @@ Create a package for a target platform.
 livraison pack --target <target> --name <name> [options]
 ```
 
-| Option                    | Description                                                               |
-| ------------------------- | ------------------------------------------------------------------------- |
-| `-t`, `--target <target>` | **Required.** Package format: `deb`, `rpm`, or `msi`.                     |
-| `-n`, `--name <name>`     | **Required.** Package name. Also used as the output file name.            |
-| `--version <version>`     | Product version.                                                          |
-| `--description <text>`    | Product description.                                                      |
-| `--publisher <name>`      | Product publisher (MSI only).                                             |
-| `--bin-file <path>`       | Binary to include in the package. Repeat to include more than one binary. |
-| `-o`, `--out <dir>`       | Output directory. Defaults to `./dist`.                                   |
+| Option                    | Description                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `-t`, `--target <target>` | **Required.** Package format: `deb`, `rpm`, or `msi`.                                                       |
+| `-n`, `--name <name>`     | **Required.** Package name. Also used as the output file name.                                              |
+| `--version <version>`     | Product version.                                                                                            |
+| `--description <text>`    | Product description.                                                                                        |
+| `--publisher <name>`      | Product publisher (MSI only).                                                                               |
+| `--arch <arch>`           | **Required for DEB and RPM.** Architecture: `x64`, `arm64`, or `all` for architecture-independent contents. |
+| `--revision <revision>`   | Debian revision or RPM release. Defaults to `1`. Use ASCII letters, digits, `.`, `+`, or `~`.               |
+| `--license <license>`     | RPM package license (for example, `MIT`). Defaults to `Unknown`.                                            |
+| `--bin-file <path>`       | Binary to include in the package. Repeat to include more than one binary.                                   |
+| `-o`, `--out <dir>`       | Output directory. Defaults to `./dist`.                                                                     |
 
 The package is written to `<out>/<name>.<target>`.
 

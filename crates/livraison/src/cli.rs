@@ -11,7 +11,7 @@ use clap::{Args, Parser, Subcommand};
 use crate::{
     LivraisonResult,
     actions::{
-        pack::{CommonOptions, User, pack_for_target},
+        pack::{CommonOptions, LinuxArch, User, pack_for_target, validate_revision},
         script::{ScriptArgs, create_script},
     },
     common::FileRef,
@@ -65,6 +65,18 @@ struct PackArgs {
     #[arg(long)]
     publisher: Option<String>,
 
+    /// Architecture of the binaries (required for DEB and RPM)
+    #[arg(long, value_enum, required_if_eq_any([("target", "deb"), ("target", "rpm")]))]
+    arch: Option<LinuxArch>,
+
+    /// Debian revision or RPM release (defaults to 1)
+    #[arg(long, value_parser = |value: &str| validate_revision(value).map(str::to_owned))]
+    revision: Option<String>,
+
+    /// RPM package license (defaults to Unknown)
+    #[arg(long)]
+    license: Option<String>,
+
     /// Output file path
     #[arg(short, long)]
     out: Option<String>,
@@ -97,6 +109,9 @@ where
                     name: pack_args.name,
                     version: pack_args.version,
                     description: pack_args.description,
+                    arch: pack_args.arch,
+                    revision: pack_args.revision,
+                    license: pack_args.license,
                     author: pack_args.publisher.map(|name| User {
                         name,
                         ..Default::default()

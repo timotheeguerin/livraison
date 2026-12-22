@@ -9,6 +9,7 @@ Use the `deb` target to build a Debian package:
 
 ```sh
 livraison pack --target deb \
+  --arch x64 \
   --name my-tool \
   --version 1.2.0 \
   --description "A tool that does useful things." \
@@ -20,17 +21,23 @@ This creates `dist/my-tool.deb`.
 
 ## Package contents
 
-Each file passed with `--bin-file` is installed to `/usr/local/bin/<file name>`. Repeat `--bin-file` to include more
-than one binary.
+Each file passed with `--bin-file` is installed to `/usr/bin/<file name>` with mode `0755`, regardless of the
+input file's permissions. Repeat `--bin-file` to include more than one binary.
 
 The package metadata comes from the command-line options:
 
-| Control field  | Value                                 |
-| -------------- | ------------------------------------- |
-| `Package`      | `--name`                              |
-| `Version`      | `--version`, or `1.0.0` when omitted  |
-| `Description`  | `--description`, or `No description.` |
-| `Architecture` | `all`                                 |
+| Control field  | Value                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `Package`      | `--name`                                                                                              |
+| `Version`      | `<version>-<revision>`, with defaults of `1.0.0` and `1`                                              |
+| `Description`  | `--description`, or `No description.`                                                                 |
+| `Architecture` | `amd64` for `--arch x64`, `arm64` for `--arch arm64`, or `all` for architecture-independent payloads. |
+
+Use `--arch all` to build one package when its contents are architecture-independent. Use `--arch x64` or
+`--arch arm64` for native binaries, and build one package for each architecture you distribute.
+
+If you're repackaging the same upstream version as an older DEB built with Livraison's previous default revision
+of `12`, use `--revision 13` or higher so package managers treat it as an upgrade.
 
 ## Install the package
 

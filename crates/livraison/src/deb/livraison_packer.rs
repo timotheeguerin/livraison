@@ -2,7 +2,7 @@ use std::fs;
 
 use crate::{
     LivraisonResult,
-    actions::pack::{CommonOptions, LinuxArch, LivraisonPacker},
+    actions::pack::{CommonOptions, LinuxArch, LivraisonPacker, PayloadRole, package_path},
     deb::{
         control::{Control, User},
         package::{DataFile, DebPackage},
@@ -14,6 +14,7 @@ pub struct DebLivraisonPacker {}
 
 impl LivraisonPacker for DebLivraisonPacker {
     fn pack(&self, options: CommonOptions) -> LivraisonResult<()> {
+        let payload_files = options.resolve_payload_files()?;
         let architecture = match options.linux_arch()? {
             LinuxArch::X64 => "amd64",
             LinuxArch::Arm64 => "arm64",
@@ -42,12 +43,21 @@ impl LivraisonPacker for DebLivraisonPacker {
         let pkg = DebPackage {
             control: control.clone(),
             files: Some(
-                options
-                    .bin_files
+                payload_files
                     .iter()
                     .map(|file| {
-                        let dest = format!("/usr/bin/{}", file.file_name());
-                        DataFile::new(dest, file.clone().with_mode(0o755))
+                        let name = package_path(&file.name);
+                        let (dest, source) = match file.role {
+                            PayloadRole::Bin => (
+                                format!("/usr/bin/{name}"),
+                                file.source.clone().with_mode(0o755),
+                            ),
+                            PayloadRole::Data => (
+                                format!("/usr/share/{}/{name}", options.name),
+                                file.source.clone(),
+                            ),
+                        };
+                        DataFile::new(dest, source)
                     })
                     .collect::<Vec<DataFile>>(),
             ),

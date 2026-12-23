@@ -32,6 +32,8 @@ livraison pack --target <target> --name <name> [options]
 | `--revision <revision>`   | Debian revision or RPM release. Defaults to `1`. Use ASCII letters, digits, `.`, `+`, or `~`.               |
 | `--license <license>`     | RPM package license (for example, `MIT`). Defaults to `Unknown`.                                            |
 | `--bin-file <path>`       | Binary to include in the package. Repeat to include more than one binary.                                   |
+| `--bin-name <name>`       | Installed name for each `--bin-file`, in the same order. If used, provide one name per binary.              |
+| `--data <path>`           | Data file or directory to include. Directories are included recursively with their relative layout.         |
 | `-o`, `--out <dir>`       | Output directory. Defaults to `./dist`.                                                                     |
 
 The package is written to `<out>/<name>.<target>`.

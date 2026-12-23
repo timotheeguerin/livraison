@@ -47,6 +47,12 @@ impl CpioBuilder {
         Ok(())
     }
 
+    /// Add a directory entry with no payload data.
+    pub fn add_directory(&mut self, path: &str, mode: u32, mtime: u32) {
+        self.write_entry(path, mode, mtime, 2, &[]);
+        self.ino += 1;
+    }
+
     /// Finish the archive, appending the trailer, and return the bytes.
     pub fn finish(mut self) -> Vec<u8> {
         self.write_entry("TRAILER!!!", 0, 0, 1, &[]);

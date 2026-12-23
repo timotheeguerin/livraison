@@ -60,13 +60,13 @@ pub struct MsiInstallerOptions {
 
     /// Icon path
     pub icon: Option<String>,
-    pub binaries: Option<Vec<BinaryFile>>,
+    pub files: Vec<InstallerFile>,
 }
 
 #[derive(Default, Clone, Debug)]
-pub struct BinaryFile {
-    pub name: String,
-    pub path: PathBuf,
+pub struct InstallerFile {
+    pub install_path: PathBuf,
+    pub source_path: PathBuf,
 }
 
 pub struct MsiInstallerPacker<W: Read + Write + Seek> {
@@ -297,27 +297,78 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
     // the resource files that should be included in the package.
     fn collect_resource_info(&self) -> LivraisonResult<Vec<ResourceInfo>> {
         let mut resources = Vec::<ResourceInfo>::new();
-        let mut filenames = HashSet::new();
-        if let Some(binaries) = &self.options.binaries {
-            for binary in binaries {
-                let metadata = fs::metadata(&binary.path)?;
-                if !metadata.is_file() || !filenames.insert(binary.name.to_lowercase()) {
-                    return Err(io::Error::new(
+        let mut destinations = HashSet::new();
+        for file in &self.options.files {
+            let metadata = fs::metadata(&file.source_path)?;
+            let install_path = file.install_path.to_str().ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    format!(
+                        "MSI install path must be valid UTF-8: {}",
+                        file.install_path.display()
+                    ),
+                )
+            })?;
+            // Path separators are allowed; these characters are invalid in Windows names.
+            if install_path
+                .chars()
+                .any(|c| matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*') || c.is_control())
+            {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    format!(
+                        "MSI install path contains characters invalid on Windows: {}",
+                        file.install_path.display()
+                    ),
+                )
+                .into());
+            }
+            if !metadata.is_file()
+                || !destinations.insert(install_path.replace('\\', "/").to_lowercase())
+            {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    format!(
+                        "MSI files must have unique install paths: {}",
+                        file.install_path.display()
+                    ),
+                )
+                .into());
+            }
+            let filename = file
+                .install_path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .ok_or_else(|| {
+                    io::Error::new(
                         io::ErrorKind::InvalidInput,
                         format!(
-                            "MSI binaries must be files with unique names: {}",
-                            binary.path.display()
+                            "MSI install path must end in a valid UTF-8 filename: {}",
+                            file.install_path.display()
                         ),
+                    )
+                })?
+                .to_string();
+            resources.push(ResourceInfo {
+                source_path: file.source_path.clone(),
+                dest_path: file.install_path.clone(),
+                filename,
+                size: metadata.len(),
+                component_key: file_key(install_path),
+            });
+        }
+
+        for destination in &destinations {
+            let mut parent = destination.as_str();
+            while let Some((ancestor, _)) = parent.rsplit_once('/') {
+                if destinations.contains(ancestor) {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidInput,
+                        format!("MSI file destination conflicts with a directory: {ancestor}"),
                     )
                     .into());
                 }
-                resources.push(ResourceInfo {
-                    source_path: PathBuf::from(&binary.path),
-                    dest_path: PathBuf::from(&binary.name),
-                    filename: binary.name.clone(),
-                    size: metadata.len(),
-                    component_key: file_key(&binary.name),
-                });
+                parent = ancestor;
             }
         }
 
@@ -386,21 +437,21 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             }
             let directory = dir_map.get_mut(&dir_path).unwrap();
             debug_assert_eq!(directory.key, dir_key);
-            directory.files.push(resource.filename.clone());
+            directory.files.push(resource.component_key.clone());
         }
         Ok(dir_map.into_values().collect())
     }
 
     // Divides up the list of resource into some number of cabinets, subject to a
     // few constraints: 1) no one cabinet will have two resources with the same
-    // filename, 2) no one cabinet will have more than `CABINET_MAX_FILES` files
+    // component key, 2) no one cabinet will have more than `CABINET_MAX_FILES` files
     // in it, and 3) no one cabinet will contain more than `CABINET_MAX_SIZE`
     // bytes of data (unless that cabinet consists of a single file that is
     // already bigger than that).
     fn divide_resources_into_cabinets(&self, mut resources: Vec<ResourceInfo>) -> Vec<CabinetInfo> {
         let mut cabinets = Vec::new();
         while !resources.is_empty() {
-            let mut filenames = HashSet::<String>::new();
+            let mut component_keys = HashSet::<String>::new();
             let mut total_size = 0;
             let mut leftovers = Vec::<ResourceInfo>::new();
             let mut cabinet = CabinetInfo {
@@ -411,11 +462,11 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
                 if cabinet.resources.len() >= CABINET_MAX_FILES
                     || (!cabinet.resources.is_empty()
                         && total_size + resource.size > CABINET_MAX_SIZE)
-                    || filenames.contains(&resource.filename)
+                    || component_keys.contains(&resource.component_key)
                 {
                     leftovers.push(resource);
                 } else {
-                    filenames.insert(resource.filename.clone());
+                    component_keys.insert(resource.component_key.clone());
                     total_size += resource.size;
                     cabinet.resources.push(resource);
                 }
@@ -539,12 +590,12 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             for file in directory.files.iter() {
                 let uuid = Uuid::new_v5(&self.context.product_code, file.as_bytes());
                 rows.push(Component {
-                    component: file_key(file),
+                    component: file.clone(),
                     id: Some(uuid),
                     directory: directory.key.clone(),
                     attributes: ComponentAttributes::empty(),
                     condition: None,
-                    key_path: Some(file_key(file)),
+                    key_path: Some(file.clone()),
                 });
             }
         }
@@ -563,7 +614,7 @@ impl<W: Read + Write + Seek> MsiInstallerPacker<W> {
             for file in directory.files.iter() {
                 rows.push(vec![
                     msi::Value::from(MAIN_FEATURE_NAME),
-                    msi::Value::Str(file_key(file)),
+                    msi::Value::Str(file.clone()),
                 ]);
             }
         }
@@ -807,4 +858,36 @@ struct CabinetInfo {
     name: String,
     // The resource files that are in this cabinet.
     resources: Vec<ResourceInfo>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn cabinet_packing_allows_duplicate_basenames_with_distinct_component_keys() {
+        let packer = MsiInstallerPacker::new(
+            Cursor::new(Vec::new()),
+            MsiInstallerOptions {
+                name: "test".to_string(),
+                version: "1.0.0".to_string(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let resources = ["one/index.json", "two/index.json"]
+            .map(|path| ResourceInfo {
+                source_path: PathBuf::from(path),
+                dest_path: PathBuf::from(path),
+                filename: "index.json".to_string(),
+                size: 10,
+                component_key: file_key(path),
+            })
+            .into();
+
+        let cabinets = packer.divide_resources_into_cabinets(resources);
+
+        assert_eq!(cabinets.len(), 1);
+    }
 }

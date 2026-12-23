@@ -1,10 +1,10 @@
-use std::{fs, io};
+use std::{fs, io, path::PathBuf};
 
 use super::packer;
 use crate::{
     LivraisonResult,
-    actions::pack::{CommonOptions, LivraisonPacker},
-    msi::packer::{BinaryFile, MsiInstallerOptions},
+    actions::pack::{CommonOptions, LivraisonPacker, PayloadRole, package_path},
+    msi::packer::{InstallerFile, MsiInstallerOptions},
 };
 
 #[derive(Debug, Default, Clone)]
@@ -13,28 +13,23 @@ pub struct MsiLivraisonPacker {}
 impl LivraisonPacker for MsiLivraisonPacker {
     fn pack(&self, options: CommonOptions) -> LivraisonResult<()> {
         let out_file = options.out.join(options.name.clone()).with_extension("msi");
-        let binaries = options
-            .bin_files
+        let files = options
+            .resolve_payload_files()?
             .iter()
             .map(|file| {
-                let path = file.local_path().ok_or_else(|| {
+                let source_path = file.source.local_path().ok_or_else(|| {
                     io::Error::new(
                         io::ErrorKind::InvalidInput,
-                        "MSI binaries must be local files",
+                        "MSI payload files must be local files",
                     )
                 })?;
-                let name = path
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .ok_or_else(|| {
-                        io::Error::new(
-                            io::ErrorKind::InvalidInput,
-                            format!("Invalid MSI binary filename: {}", path.display()),
-                        )
-                    })?;
-                Ok(BinaryFile {
-                    name: name.to_string(),
-                    path: path.to_path_buf(),
+                let relative_path = match file.role {
+                    PayloadRole::Bin => file.name.clone(),
+                    PayloadRole::Data => PathBuf::from("data").join(&file.name),
+                };
+                Ok(InstallerFile {
+                    install_path: PathBuf::from(package_path(&relative_path)),
+                    source_path: source_path.to_path_buf(),
                 })
             })
             .collect::<io::Result<Vec<_>>>()?;
@@ -52,7 +47,7 @@ impl LivraisonPacker for MsiLivraisonPacker {
                     Some(author) => author.name,
                     None => "Unknown".to_string(),
                 },
-                binaries: Some(binaries),
+                files,
                 ..Default::default()
             },
             &out_file,

@@ -14,6 +14,7 @@ livraison pack --target msi \
   --description "A tool that does useful things." \
   --publisher "Example Inc." \
   --bin-file ./my-tool.exe \
+  --data ./resources \
   --out ./dist
 ```
 
@@ -23,6 +24,10 @@ This creates `dist/my-tool.msi` for Windows x64, with `Example Inc.` as the publ
 The installer shows a minimal setup wizard, installs for the current user, and adds the
 installation directory to the user's `PATH`. Restart any running terminals and applications
 that need to pick up the new `PATH`.
+
+Use `--bin-name <name>` to choose the installed command name; provide one name for every `--bin-file`, in the
+same order. Files passed with `--data` are installed under the application's `data` directory. When given a
+directory, Livraison includes its files recursively and preserves their paths relative to that directory.
 
 ## Keep the product identity stable
 

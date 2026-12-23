@@ -38,6 +38,10 @@ jobs:
       - run: pnpm run test
         name: Test
 
+      - if: runner.os == 'Windows'
+        name: Verify MSI install and upgrade
+        run: ./test/msi-install.ps1
+
       - run: |
           git_changes=$(git status --porcelain)
           if [ -n "$git_changes" ]; then

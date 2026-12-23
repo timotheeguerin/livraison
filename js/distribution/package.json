@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:deb:x64": "pnpm livraison pack --target deb --name livraison --out ./dist --bin-file ../../target/release/livraison",
+    "build:deb:x64": "pnpm livraison pack --target deb --arch x64 --name livraison --out ./dist --bin-file ../../target/release/livraison",
     "build:exe": "cargo build --locked --package livraison --release",
     "livraison": "cargo run --locked --package livraison"
   },

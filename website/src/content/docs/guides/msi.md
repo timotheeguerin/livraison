@@ -12,19 +12,23 @@ livraison pack --target msi \
   --name my-tool \
   --version 1.2.0 \
   --description "A tool that does useful things." \
+  --publisher "Example Inc." \
+  --bin-file ./my-tool.exe \
   --out ./dist
 ```
 
-This creates `dist/my-tool.msi`. The version defaults to `0.0.0` when `--version` is omitted.
+This creates `dist/my-tool.msi` for Windows x64, with `Example Inc.` as the publisher and
+`my-tool.exe` as the executable. Repeat `--bin-file` to include additional files.
 
-The installer shows a minimal setup wizard and adds the installation directory to the user's `PATH`.
-
-:::caution
-The `pack` command doesn't add `--bin-file` binaries to MSI installers yet. Use the
-[PowerShell install script](../install-scripts/) to distribute binaries on Windows in the meantime.
-:::
+The installer shows a minimal setup wizard, installs for the current user, and adds the
+installation directory to the user's `PATH`. Restart any running terminals and applications
+that need to pick up the new `PATH`.
 
 ## Keep the product identity stable
 
-Livraison derives the installer's product and component identifiers from `--name`. Keep the name the same across
-releases so that Windows treats new versions as upgrades of the same product.
+Keep `--name` the same across releases so Windows replaces the older version instead of
+installing a separate product. Downgrades are blocked; uninstall the newer version first if
+you need to go back.
+
+Use a numeric `major.minor.build` version, up to `255.255.65535`. The version defaults to
+`0.0.0` when omitted. Increase one of the three fields for each upgrade.

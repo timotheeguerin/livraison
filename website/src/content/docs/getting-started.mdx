@@ -42,10 +42,11 @@ livraison --version
 Package an existing binary as a Debian installer:
 
 ```sh
-livraison pack --target deb --name my-tool --version 1.2.0 --bin-file ./my-tool --out ./dist
+livraison pack --target deb --arch x64 --name my-tool --version 1.2.0 --bin-file ./my-tool --out ./dist
 ```
 
-Livraison writes `dist/my-tool.deb`. Installing it places `my-tool` in `/usr/local/bin`:
+Use `--arch arm64` instead if your binary targets 64-bit ARM. Livraison writes `dist/my-tool.deb`.
+Installing it places `my-tool` in `/usr/bin`:
 
 ```sh
 sudo dpkg -i ./dist/my-tool.deb

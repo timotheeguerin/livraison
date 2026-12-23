@@ -2,7 +2,7 @@ use std::fs;
 
 use crate::{
     LivraisonResult,
-    actions::pack::{CommonOptions, LivraisonPacker},
+    actions::pack::{CommonOptions, LinuxArch, LivraisonPacker},
     deb::{
         control::{Control, User},
         package::{DataFile, DebPackage},
@@ -14,12 +14,18 @@ pub struct DebLivraisonPacker {}
 
 impl LivraisonPacker for DebLivraisonPacker {
     fn pack(&self, options: CommonOptions) -> LivraisonResult<()> {
+        let architecture = match options.linux_arch()? {
+            LinuxArch::X64 => "amd64",
+            LinuxArch::Arm64 => "arm64",
+            LinuxArch::All => "all",
+        };
+        let revision = options.package_revision()?.to_string();
         let control = Control {
             package: options.name.clone(),
             version: options.version.unwrap_or("1.0.0".to_string()),
-            revision: Some("12".to_string()),
+            revision: Some(revision),
             description: options.description.unwrap_or("No description.".to_string()),
-            architecture: "all".to_string(),
+            architecture: architecture.to_string(),
             maintainer: match options.author {
                 Some(author) => User {
                     name: author.name,
@@ -40,8 +46,8 @@ impl LivraisonPacker for DebLivraisonPacker {
                     .bin_files
                     .iter()
                     .map(|file| {
-                        let dest = format!("/usr/local/bin/{}", file.file_name());
-                        DataFile::new(dest, file.clone())
+                        let dest = format!("/usr/bin/{}", file.file_name());
+                        DataFile::new(dest, file.clone().with_mode(0o755))
                     })
                     .collect::<Vec<DataFile>>(),
             ),

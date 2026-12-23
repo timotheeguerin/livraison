@@ -80,6 +80,13 @@ impl FileRef {
         self.inner.file_name()
     }
 
+    pub(crate) fn local_path(&self) -> Option<&std::path::Path> {
+        match &self.inner {
+            FileContentSource::Local(path) => Some(path),
+            FileContentSource::InMemory { .. } => None,
+        }
+    }
+
     pub fn open(&'_ self) -> std::io::Result<OpenedFileRef> {
         let reader = match &self.inner {
             FileContentSource::Local(file) => OpenedFileReader::File(File::open(file)?),

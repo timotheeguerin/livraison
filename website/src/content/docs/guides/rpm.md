@@ -9,8 +9,10 @@ Use the `rpm` target to build an RPM package:
 
 ```sh
 livraison pack --target rpm \
+  --arch x64 \
   --name my-tool \
   --version 1.2.0 \
+  --license MIT \
   --description "A tool that does useful things." \
   --bin-file ./target/release/my-tool \
   --out ./dist
@@ -20,19 +22,23 @@ This creates `dist/my-tool.rpm`.
 
 ## Package contents
 
-Each file passed with `--bin-file` is installed to `/usr/local/bin/<file name>` and marked as executable. Repeat
+Each file passed with `--bin-file` is installed to `/usr/bin/<file name>` with mode `0755`. Repeat
 `--bin-file` to include more than one binary.
 
 The package metadata comes from the command-line options:
 
-| Tag           | Value                                 |
-| ------------- | ------------------------------------- |
-| `Name`        | `--name`                              |
-| `Version`     | `--version`, or `1.0.0` when omitted  |
-| `Release`     | `1`                                   |
-| `Summary`     | First line of the description         |
-| `Description` | `--description`, or `No description.` |
-| `Arch`        | `noarch`                              |
+| Tag           | Value                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Name`        | `--name`                                                                                                    |
+| `Version`     | `--version`, or `1.0.0` when omitted                                                                        |
+| `Release`     | `--revision`, or `1` when omitted                                                                           |
+| `Summary`     | First line of the description                                                                               |
+| `Description` | `--description`, or `No description.`                                                                       |
+| `Arch`        | `x86_64` for `--arch x64`, `aarch64` for `--arch arm64`, or `noarch` for architecture-independent payloads. |
+| `License`     | `--license`, or `Unknown` when omitted                                                                      |
+
+Use `--arch all` to build one `noarch` package when its contents are architecture-independent. Use `--arch x64` or
+`--arch arm64` for native binaries, and build one package for each architecture you distribute.
 
 ## Install the package
 

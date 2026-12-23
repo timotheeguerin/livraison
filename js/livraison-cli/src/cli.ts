@@ -30,4 +30,4 @@ const wasm = await WebAssembly.compile(bytes as any);
 
 const instance = await WebAssembly.instantiate(wasm, wasi.getImportObject() as any);
 
-wasi.start(instance);
+process.exitCode = wasi.start(instance);

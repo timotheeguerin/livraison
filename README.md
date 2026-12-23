@@ -19,8 +19,10 @@ livraison --help
 For example, package an existing binary as a Debian installer:
 
 ```sh
-livraison pack --target deb --name my-tool --bin-file ./my-tool --out ./dist
+livraison pack --target deb --arch x64 --name my-tool --bin-file ./my-tool --out ./dist
 ```
+
+Use `--arch all` for architecture-independent payloads.
 
 ## Build from source
 

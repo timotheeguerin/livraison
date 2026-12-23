@@ -3,7 +3,7 @@ title: Livraison
 description: Build installers for command-line binaries.
 template: splash
 hero:
-  tagline: Package a command-line binary as a Windows MSI, Debian DEB, or RPM installer, or generate standalone shell and PowerShell install scripts.
+  tagline: Package a command-line binary as a Windows MSI, macOS PKG, Debian DEB, or RPM installer, or generate standalone shell and PowerShell install scripts.
   actions:
     - text: Get started
       link: getting-started/
@@ -28,6 +28,9 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
   <Card title="Windows installers" icon="seti:windows">
     Create `.msi` installers for Windows. See the [MSI guide](guides/msi/).
   </Card>
+  <Card title="macOS installers">
+    Create `.pkg` installers that install your binary to `/usr/local/bin`. See the [CLI reference](reference/cli/#pack).
+  </Card>
   <Card title="Install scripts" icon="rocket">
     Generate `install.sh` and `install.ps1` scripts that download your release for the user's platform. See the [install
     scripts guide](guides/install-scripts/).
@@ -36,5 +39,5 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
 
 ## No toolchain required
 
-Livraison writes every package format itself. You don't need `dpkg`, `rpmbuild`, or the WiX Toolset, so you can build
-all your installers from a single machine running any operating system.
+Livraison writes every package format itself. You don't need `dpkg`, `rpmbuild`, `pkgbuild`, or the WiX Toolset, so you can
+build all your installers from a single machine running any operating system.

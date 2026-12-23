@@ -1,8 +1,8 @@
 # livraison
 
 Livraison builds installers for command-line binaries. It supports Windows MSI,
-Debian DEB, and RPM packages, and can generate standalone shell and PowerShell
-installers.
+macOS PKG, Debian DEB, and RPM packages, and can generate standalone shell and
+PowerShell installers.
 
 Read the documentation at https://timotheeguerin.github.io/livraison/.
 

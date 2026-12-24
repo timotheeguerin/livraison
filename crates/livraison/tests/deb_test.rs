@@ -34,6 +34,9 @@ fn pack_deb_installs_executable_for_selected_architecture() {
     let dir = TESTDIR.mkdir("pack").unwrap();
     let binary = dir.join("test-tool");
     fs::write(&binary, "#!/bin/sh\necho hello\n").unwrap();
+    let data_dir = dir.join("resources");
+    fs::create_dir_all(data_dir.join("nested")).unwrap();
+    fs::write(data_dir.join("nested/message.txt"), "hello").unwrap();
 
     for (arch, expected_arch, revision, expected_version) in [
         ("x64", "amd64", vec![], "1.0.0-1"),
@@ -51,6 +54,10 @@ fn pack_deb_installs_executable_for_selected_architecture() {
             arch,
             "--bin-file",
             binary.to_str().unwrap(),
+            "--bin-name",
+            "renamed-tool",
+            "--data",
+            data_dir.to_str().unwrap(),
             "--out",
             out.to_str().unwrap(),
         ];
@@ -82,8 +89,18 @@ fn pack_deb_installs_executable_for_selected_architecture() {
                 line.starts_with("-rwxr-xr-x ")
                     && matches!(
                         line.split_whitespace().last(),
-                        Some("usr/bin/test-tool" | "./usr/bin/test-tool")
+                        Some("usr/bin/renamed-tool" | "./usr/bin/renamed-tool")
                     )
+            }),
+            "listing was: {listing}"
+        );
+        assert!(
+            listing.lines().any(|line| {
+                matches!(
+                    line.split_whitespace().last(),
+                    Some("usr/share/test-tool/nested/message.txt")
+                        | Some("./usr/share/test-tool/nested/message.txt")
+                )
             }),
             "listing was: {listing}"
         );

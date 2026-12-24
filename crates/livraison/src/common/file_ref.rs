@@ -1,6 +1,7 @@
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 use std::os::unix::prelude::MetadataExt;
 use std::{
+    ffi::OsStr,
     fs::{self, File},
     io::{Cursor, Read},
     path::PathBuf,
@@ -85,6 +86,10 @@ impl FileRef {
             FileContentSource::Local(path) => Some(path),
             FileContentSource::InMemory { .. } => None,
         }
+    }
+
+    pub(crate) fn file_name_os(&self) -> Option<&OsStr> {
+        self.inner.get_path().file_name()
     }
 
     pub fn open(&'_ self) -> std::io::Result<OpenedFileRef> {

@@ -15,6 +15,7 @@ livraison pack --target rpm \
   --license MIT \
   --description "A tool that does useful things." \
   --bin-file ./target/release/my-tool \
+  --data ./resources \
   --out ./dist
 ```
 
@@ -23,7 +24,11 @@ This creates `dist/my-tool.rpm`.
 ## Package contents
 
 Each file passed with `--bin-file` is installed to `/usr/bin/<file name>` with mode `0755`. Repeat
-`--bin-file` to include more than one binary.
+`--bin-file` to include more than one binary. Use `--bin-name <name>` to set the installed command name; provide
+one name for every binary, in the same order.
+
+Files passed with `--data` are installed under `/usr/share/<package name>`. When given a directory, Livraison
+includes its files recursively and preserves their paths relative to that directory.
 
 The package metadata comes from the command-line options:
 

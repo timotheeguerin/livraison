@@ -52,6 +52,9 @@ fn pack_rpm_installs_executable_for_selected_architecture() {
     let dir = TESTDIR.mkdir("pack").unwrap();
     let binary = dir.join("test-tool");
     fs::write(&binary, "#!/bin/sh\necho hello\n").unwrap();
+    let data_dir = dir.join("resources");
+    fs::create_dir_all(data_dir.join("nested")).unwrap();
+    fs::write(data_dir.join("nested/message.txt"), "hello").unwrap();
 
     for (arch, expected_arch) in [("x64", "x86_64"), ("arm64", "aarch64"), ("all", "noarch")] {
         let out = dir.join(arch);
@@ -71,6 +74,10 @@ fn pack_rpm_installs_executable_for_selected_architecture() {
                 "MIT",
                 "--bin-file",
                 binary.to_str().unwrap(),
+                "--bin-name",
+                "renamed-tool",
+                "--data",
+                data_dir.to_str().unwrap(),
                 "--out",
                 out.to_str().unwrap(),
             ],
@@ -88,7 +95,7 @@ fn pack_rpm_installs_executable_for_selected_architecture() {
         assert_eq!(ask_rpm_for_field(target, "%{LICENSE}"), "MIT");
         assert_eq!(
             ask_rpm_for_field(target, "[%{FILENAMES} %{FILEMODES:perms}\\n]"),
-            "/usr/bin/test-tool -rwxr-xr-x"
+            "/usr/share/test-tool drwxr-xr-x\n/usr/share/test-tool/nested drwxr-xr-x\n/usr/bin/renamed-tool -rwxr-xr-x\n/usr/share/test-tool/nested/message.txt -rw-r--r--"
         );
     }
 }

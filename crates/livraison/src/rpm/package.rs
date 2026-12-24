@@ -20,14 +20,27 @@ use super::{
 #[derive(Debug, Clone)]
 pub struct DataFile {
     dest: String,
-    source: FileRef,
+    content: DataFileContent,
+}
+
+#[derive(Debug, Clone)]
+enum DataFileContent {
+    File(FileRef),
+    Directory,
 }
 
 impl DataFile {
     pub fn new(dest: impl Into<String>, source: FileRef) -> Self {
         DataFile {
             dest: dest.into(),
-            source,
+            content: DataFileContent::File(source),
+        }
+    }
+
+    pub fn directory(dest: impl Into<String>) -> Self {
+        DataFile {
+            dest: dest.into(),
+            content: DataFileContent::Directory,
         }
     }
 
@@ -92,18 +105,23 @@ impl RpmPackage {
                 }
             };
 
-            let mut data = Vec::new();
-            std::io::Read::read_to_end(&mut file.source.open()?, &mut data)?;
-            let size = data.len() as u32;
+            let archive_path = format!(".{}", file.dest);
+            let (mode, size, digest) = match &file.content {
+                DataFileContent::File(source) => {
+                    let mut data = Vec::new();
+                    std::io::Read::read_to_end(&mut source.open()?, &mut data)?;
+                    let mode = as_file_mode(source.get_mode().unwrap_or(0o100755));
+                    cpio.add_file(&archive_path, mode, mtime, source)?;
+                    (mode, data.len() as u32, hex(&Sha256::digest(&data)))
+                }
+                DataFileContent::Directory => {
+                    let mode = 0o040755;
+                    cpio.add_directory(&archive_path, mode, mtime);
+                    // RPM records an empty digest for directories.
+                    (mode, 0, String::new())
+                }
+            };
             total_size += size;
-
-            let mut hasher = Sha256::new();
-            hasher.update(&data);
-            let digest = hex(&hasher.finalize());
-
-            let mode = as_file_mode(file.source.get_mode().unwrap_or(0o100755));
-
-            cpio.add_file(&format!(".{}", file.dest), mode, mtime, &file.source)?;
 
             basenames.push(basename);
             dirindexes.push(dir_index);

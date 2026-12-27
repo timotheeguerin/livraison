@@ -12,7 +12,7 @@ catalog:
   cspell: ^10.7.0
   execa: ^10.2.1
   oxfmt: ^0.83.0
-  oxlint: ^1.98.0
+  oxlint: ^1.99.0
   picocolors: ^1.1.1
   rimraf: ^6.1.5
   tsx: ^4.23.16
